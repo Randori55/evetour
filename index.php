@@ -433,5 +433,43 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 
-<?php if(count($heroSlides)>1):?><script>const heroSlides=<?=json_encode(array_values($heroSlides),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT)?>;let heroImageIndex=0;setInterval(()=>{heroImageIndex=(heroImageIndex+1)%heroSlides.length;const slide=heroSlides[heroImageIndex],hero=document.getElementById('hero-image');hero.style.backgroundImage=`url("${slide.image}")`;hero.style.backgroundPosition=`${slide.x}% ${slide.y}%`;},3000);</script><?php endif;?>
+<?php if(count($heroSlides)>1):?>
+<script>
+const heroSlides=<?=json_encode(array_values($heroSlides),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT)?>;
+const heroImage=document.getElementById('hero-image');
+let heroImageIndex=0;
+
+function preloadHeroImage(url){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>{
+   if(typeof image.decode==='function') image.decode().then(resolve,reject);
+   else resolve();
+  };
+  image.onerror=reject;
+  image.src=url;
+  if(image.complete&&image.naturalWidth>0){
+   if(typeof image.decode==='function') image.decode().then(resolve,reject);
+   else resolve();
+  }
+ });
+}
+
+async function showNextHero(){
+ const nextIndex=(heroImageIndex+1)%heroSlides.length;
+ const slide=heroSlides[nextIndex];
+ try{
+  await preloadHeroImage(slide.image);
+  heroImage.style.backgroundPosition=`${slide.x}% ${slide.y}%`;
+  heroImage.style.backgroundImage=`url("${slide.image}")`;
+  heroImageIndex=nextIndex;
+ }catch(_){
+  // Keep the current image visible if the next slide cannot be loaded.
+ }
+ window.setTimeout(showNextHero,3000);
+}
+
+window.setTimeout(showNextHero,3000);
+</script>
+<?php endif;?>
 </body></html>

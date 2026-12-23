@@ -1,0 +1,73 @@
+# Icra novbesi
+
+## Ayrica production bucket-in ayrilmasi
+
+- [Davam edir] Sebeb: production servisinin `EVE_S3_*` deyishenleri staging bucket-in ayni credential-lari idi; iki environment eyni real bucket-e yazirdi. Railway bucket resurslari env-scoped-dir.
+- [Tamamlandi] CLI inventari: staging-de `evetour-uploads` (bucket ID `e1ca1be6-707d-4322-ba1e-a4e651ad3c4d`, region `sjc`, 5 obyekt); production-da bucket yox idi.
+- [Xeta / qeyd] Ilk `bucket list` cagrisi CLI bu subcommand ucun `--project` parametrini qebul etmediyi ucun ugursuz oldu; linked project ile parametrsiz list ugurla isledi. Qaldigim merhele: production bucket yarat, production S3 deyishenlerini yalniz hemin bucket-e bagla, evvel staging bucket-e yazilmis production sekillerini lazim olarsa bir defe kocur, sonra live upload yoxla.
+- [Xeta / qaldigim yer] Bucket kopiyasinin ilk cəhdi bir object key-in merhelede yoxlanan `reviews|tours|hero` patternine uygun olmamasi sebebi ile dayandi; source bucket-den hec ne silinmedi, prod bucket-e copy edilmedi. Indi object key-lari inventar et; hamisini eyni original key ile kocur, source-a toxunma.
+- [Xeta / qeyd] Obekt siyahisi ucun qisa PHP skripti `docker compose run` buildsiz cagrildigi ucun konteyner image-inda olmadigindan acilmadi. Fayl temizlendi; yeniden build ederek list etmek lazimdir.
+- [Tamamlandi] Bucket inventari gosterdi ki, pattern xaricindeki yeganə obyekt `Test/` bos folder markeridir (0 bytes); 4 real fayl `hero/hero_2.jpg`, `_3.jpg`, `_4.png`, `_5.jpg` formatindadir. Heç bir mənbə faylı silinməyib.
+- [Tamamlandi] Ayrica `evetour-uploads-production` bucket-i production environment-de yaradildi (region `sjc`, ID `44cb4c5b-f2af-4466-bb8c-6751dfae27b3`).
+- [Tamamlandi] Dörd hero fayli original key ve eyni content ile production bucket-e kocurulub: 4,890,669 byte; SHA-256 yoxlamalari kecdi. Staging bucket-deki fayllar saxlanilib.
+- [Tamamlandi] Production service-in bes `EVE_S3_*` deyeri yeni production bucket-in credentials-ina deyisdirildi; bucket adı, access/secret keys, endpoint, region yoxlamalari kecdi. Bucket adi ve auth key-ləri staging-dən ayridir.
+- [Davam edir] Production-u yeni bucket config ile deploy et, live service bucket upload/oxu/silme smoke yoxlamasi apar, Railway ve `evetour.az` URL-lerini tesdiq et.
+- [Tamamlandi] Production service-in yenilenmis credentials-i ile app-in `bucket_request()` PUT/GET/DELETE smoke testi kecdi; test obyekti silindi.
+- [Tamamlandi] Production deploy `23f382c2-35d5-442a-923a-4d87be9b579d` `SUCCESS` oldu.
+- [Tamamlandi] `evetour.az` live yoxlamasi: home `200`; admin login `200`; kocurulen `hero_2.jpg`, `hero_3.jpg`, `hero_4.png`, `hero_5.jpg` hamisi `/media.php`-den `200` ve duzgun byte olcusu ile oxundu.
+- [Tamamlandi] Son bucket saylari: production 4 obyekt / 4,890,669 byte; staging 5 obyekt / 4,890,669 byte. Staging bucket deyismeyib, production yükləmələri ayrica bucket-ə gedir.
+- [Tamamlandi] Migration ve smoke-test ucun yaranan muveqqeti PHP fayllari silindi; qalan iş: yoxlama nəticəsini istifadəçiyə bildirmək.
+
+## Bucket yukleme tesdiqi
+
+- [Tamamlandi] Production/staging `EVE_S3_*` bes ayarinin her biri eyni oldugu deyerlerle yoxlanildi; dəyərlər cap olunmadi.
+- [Tamamlandi] Production ve staging Railway-de eyni kod commitini (`5c6384b`) isledir, her iki deploy `SUCCESS`-dir.
+- [Tamamlandi] Production bucket-e unikal `reviews/reviews_smoke_<token>.png` test obyektini yukledim, eyni deyerlerle oxuyub hash-ni yoxladim, sonra sildim. Netice: PUT/GET/DELETE PASS. Temp test PHP fayli workspace-den silindi.
+- [Tamamlandi] Admin yükləmə marşrutlarının hamısı bölmə prefiksi və DB qeydinin sabit ID-si ilə obyekt açarı yaradır: `reviews/reviews_<id>.<ext>`, `tours/tours_<id>.<ext>`, `hero/hero_<id>.<ext>`. Eyni qeydə yenidən şəkil yüklənəndə eyni açar dəyişir; bucket-də həmin bölmə/açarla faylı bərpa etmək mövcud qeydin şəklini qaytarır.
+- [Qeyd] Bucket-dəki qovluqlar `reviews/`, `tours/`, `hero/` prefiksləridir; S3 onları real qovluq kimi yox, açar prefiksi kimi göstərir. Uploads bucket aktivdirsə bucket-ə gedir; production-da bütün tələb olunan ayarlar mövcuddur.
+
+## Bucket yuklemelerinin prod/staging uygunlugu — yeni yoxlama
+
+- [Davam edir] Istifadeci bildirdi ki, production-da da staging-deki kimi bucket prefix/fayl siralanmasi olsun. Mövcud kod `reviews/reviews_<DB id>.<ext>`, `tours/tours_<DB id>.<ext>` ve `hero/hero_<DB id>.<ext>` formatinda bucket key yaradir; env konfigurasiya ve production deployment-in bu kodu istifade etdiyini ve staging/prod bucket deyerlerinin eyni oldugunu tesdiq etmek lazimdir.
+
+## Yekun merhele
+
+- [Tamamlandi] Kohne `v1`/`v2` taglari GitHub-dan ve lokal tag siyahisindan silindi. Yeni remote taglar: `v1-beforeBucket` (evvelki `main` commit `117c6a5`) ve `v2Bucket` (`main` commit `5c6384b`).
+- [Tamamlandi] GitHub `main` ve `staging` source tree hash-lari eynidir: `b24440fc08ced5c0e2c4f2563075d85e9bbac39c`.
+- [Tamamlandi] Staging-deki bes `EVE_S3_*` deyiseni de production service-e eyni gizli deyerlerle kocuruldu; deyerler terminale cap edilmedi.
+- [Tamamlandi] Production source yeniden deploy edildi. Railway deploy `a9927556-5dca-415d-8b61-d09f76496a78` status `SUCCESS`, running.
+- [Tamamlandi] Production yoxlamalari: `https://evetour.az/`, Railway production URL ve `/admin/login.php` hamisi HTTP `200` qaytardi.
+- [Qeyd] `^{tree}` yoxlamasinda PowerShell quoting xetasi duzeldildi; son tree hash-lari eyni cixdi. Evvelki runtime loglarinda iki kohne `/uploads/...` sekil yolu 404 gorunmusdu; yeni bucket konfiqurasiyasi upload ve bucket yolunu acir, amma bu kohne local fayllarin bucket-e migrasiyasi bu tapshiriga daxil edilmeyib.
+- [Tamamlandi] Lokal checkout `staging` branchina qaytarildi; `novbe.md` lokalda yaradildi ve hele commit edilmemish task jurnali kimi qalir.
+
+## Davam qeydi
+
+- [Tamamlandi] Remote `origin/main` commiti `117c6a5b65ac67601791906a3e88d6b44456e6a9` `v1-beforeBucket` tagi ile qorundu.
+- [Tamamlandi] Staging kodu main-e fast-forward-de yuklendi, main commit `5c6384b`; `v2Bucket` tagi bu commite qoyuldu.
+- [Xeta / qeyd] Tree hash yoxlamasi PowerShell-in `^{tree}` sintaksisini eristirmesi sebebiyle xetali parametr gonderdi; push-lar ugurlu oldu. Duzgun sintaksisle sonradan yoxlanacaq.
+- [Davam edir] Kohne `v1` ve `v2` taglarini sil (yenileri yaradildiqdan sonra), ardinca bucket deyisenlerini staging-dən production-a kocur.
+
+Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; `origin/staging`=`17c747617c14e9bde90af38a2d7832f316f6487b`. Movcud remote tag obyektleri: `v1`=`c690cca9563bc463db35568bf891837e42aa4c5d`, `v2`=`d26af59ce76bc08c15443dc070c76f067556cf47`.
+
+- [Davam edir] Baseline-i taglamaq: `v1-beforeBucket` -> origin/main commiti `117c6a5b65ac67601791906a3e88d6b44456e6a9`. Sonra main agacini staging agaci ile eynilesdirib main-e gondermek ve `v2Bucket` yaratmaq.
+
+## Tapshiriq
+
+1. `main`-de olan evvelki versiya taglarini yoxla/sil ve hazirki `main` kodunu `v1-beforeBucket` kimi saxla.
+2. `staging` kodunu `main`-e getir ve `v2Bucket` tag-i elave et.
+3. Staging-deki bucket qurasdirilishini production-a tetbiq et ve yoxla.
+
+## Gedişat
+
+- [Tamamlandi] Repo yoxlanildi: `staging` branch `17c7476` commitindedir; `main` branch `42d1baf` commitindedir. `main` lokalda `origin/main`-den 1 commit qabaqda ve 4 commit geridedir; buna gore remote refler fetch edilenden sonra muqayise olunmalidir.
+- [Tamamlandi] Movcud lokal tag adlari: `v1`, `v2`.
+- [Xeta / davam edir] Ilk iki lokal shell cagrisi runner-in `helper_unknown_error: setup refresh had errors` xetasi ile basharisiz oldu. Eskalasiya ile repo veziyyeti oxundu. Qaldigim merhele: remote branch/tag reflerini oxumaq; bundan sonra versiya taglari ve branch sinxronizasiyasini etmek.
+
+
+
+## Yeni tapsiriq: Tours admin dizayni ve sekil tesviri
+
+- [Davam edir] Admin panelindeki Tours sehifesini shadcn/ui, HeroUI ve Design Systems Repo istinadlari ile muasir, responsive idareetme ekranina cevir.
+- [Davam edir] Her tur ucun sekil ve mecburi description sahesi ile yeni tur yaratma ve movcud turu redakte etme axinini yenile; sekil kartlarina lazimsiz elave informasiya bloku qoyma.
+- [Davam edir] Axtaris, sekil onizlemesi, mobil duzelisler ve CSRF ile POST silme elave et.
+- [Davam edir] Deyisiklikleri yalniz staging-e deploy et ve admin login linkini yoxla.

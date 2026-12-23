@@ -67,7 +67,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 ## Yeni tapsiriq: Tours admin dizayni ve sekil tesviri
 
-- [Davam edir] Admin panelindeki Tours sehifesini shadcn/ui, HeroUI ve Design Systems Repo istinadlari ile muasir, responsive idareetme ekranina cevir.
-- [Davam edir] Her tur ucun sekil ve mecburi description sahesi ile yeni tur yaratma ve movcud turu redakte etme axinini yenile; sekil kartlarina lazimsiz elave informasiya bloku qoyma.
-- [Davam edir] Axtaris, sekil onizlemesi, mobil duzelisler ve CSRF ile POST silme elave et.
-- [Davam edir] Deyisiklikleri yalniz staging-e deploy et ve admin login linkini yoxla.
+- [Tamamlandi] Admin panelindeki Tours sehifesini shadcn/ui, HeroUI ve Design Systems Repo istinadlari ile muasir, responsive idareetme ekranina cevir.
+- [Tamamlandi] Her tur ucun sekil ve mecburi description sahesi ile yeni tur yaratma ve movcud turu redakte etme axinini yenile; sekil kartlarina lazimsiz elave informasiya bloku qoyma.
+- [Tamamlandi] Axtaris, sekil onizlemesi, mobil duzelisler ve CSRF ile POST silme elave et.
+- [Tamamlandi] Deyisiklikleri yalniz staging-e deploy et ve admin login linkini yoxla.
+
+- [Tamamlandi] Railway staging deploy 2e39f5af-73a2-4da6-a900-335727aa2992 Online oldu; homepage/admin login 200, tours sehifesi login-e 302 qaytardi.
+- [Tamamlandi] Yoxlama linki: https://evetour-staging.up.railway.app/admin/login.php (Tours bolmesi login-den sonra acilir).

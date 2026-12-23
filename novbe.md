@@ -78,6 +78,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 ## Tours admin duzelishi: yalniz iki sahe
 
-- [Davam edir] Iskenceli/istifade olunmayan qiymet, sira ve sekil tesviri sahelerini Tours formundan ve kartlarindan cixar; yalniz tur adi ve sekil saxla.
-- [Davam edir] Yeni tur ucun sira avtomatik artsin; edit zamani qiymet, sira ve tesvir kimi kohne DB melumatlari toxunulmadan qalsin.
-- [Davam edir] Deyisikliyi yalniz Railway staging-e gonder ve login/tours endpointlerini yoxla.
+- [Tamamlandi] Istifade olunmayan qiymet, sira ve sekil tesviri sahelerini Tours formundan ve kartlarindan cixar; yalniz tur adi ve sekil saxla.
+- [Tamamlandi] Yeni tur ucun sira avtomatik artsin; edit zamani qiymet, sira ve tesvir kimi kohne DB melumatlari toxunulmadan qalsin.
+- [Tamamlandi] Deyisikliyi yalniz Railway staging-e gonder ve login/tours endpointlerini yoxla.
+
+- [Tamamlandi] Staging deployment 9612e392-5579-4a65-88c3-e06508db1468 Online oldu; admin login 200, qorunan Tours sehifesi 302 qaytardi (login telebi).
+- [Tamamlandi] Admin yoxlama linki: https://evetour-staging.up.railway.app/admin/login.php.

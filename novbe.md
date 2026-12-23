@@ -84,3 +84,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 - [Tamamlandi] Staging deployment 9612e392-5579-4a65-88c3-e06508db1468 Online oldu; admin login 200, qorunan Tours sehifesi 302 qaytardi (login telebi).
 - [Tamamlandi] Admin yoxlama linki: https://evetour-staging.up.railway.app/admin/login.php.
+
+
+## Productiona v1 ve admin panelinin yayimi
+
+- [Davam edir] Public sayt fayllarini 1 tag-indaki 74448df versiyasinda saxla.
+- [Davam edir] Staging-deki yalniz dmin/admin.css ve dmin/index.php yeniliklerini v1 bazasina tetbiq et; public redesign fayllarini production commitine daxil etme.
+- [Davam edir] Production main-e push/deploy et; homepage, admin login, CSS ve admin authentication cavablarini yoxla.

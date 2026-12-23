@@ -88,6 +88,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 ## Productiona v1 ve admin panelinin yayimi
 
-- [Davam edir] Public sayt fayllarini 1 tag-indaki 74448df versiyasinda saxla.
-- [Davam edir] Staging-deki yalniz dmin/admin.css ve dmin/index.php yeniliklerini v1 bazasina tetbiq et; public redesign fayllarini production commitine daxil etme.
-- [Davam edir] Production main-e push/deploy et; homepage, admin login, CSS ve admin authentication cavablarini yoxla.
+- [Tamamlandi] Public sayt fayllarini 1 tag-indaki 74448df versiyasinda saxla.
+- [Tamamlandi] Staging-deki yalniz dmin/admin.css ve dmin/index.php yeniliklerini v1 bazasina tetbiq et; public redesign fayllarini production commitine daxil etme.
+- [Tamamlandi] Production main-e push/deploy et; homepage, admin login, CSS ve admin authentication cavablarini yoxla.
+
+- [Tamamlandi] Production deploy 41f0b416-f9fa-4144-829f-f02b3a4ed5da Online oldu.
+- [Tamamlandi] HTTP yoxlamalari: homepage, public CSS, admin CSS ve login 200; dashboard ve Tours admin login telebine gore 302 qaytardi.
+- [Tamamlandi] Production admin linki: https://evetour.az/admin/login.php.

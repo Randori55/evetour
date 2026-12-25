@@ -95,3 +95,11 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Production deploy 41f0b416-f9fa-4144-829f-f02b3a4ed5da Online oldu.
 - [Tamamlandi] HTTP yoxlamalari: homepage, public CSS, admin CSS ve login 200; dashboard ve Tours admin login telebine gore 302 qaytardi.
 - [Tamamlandi] Production admin linki: https://evetour.az/admin/login.php.
+
+## Production SEO yayimi
+
+- [Tamamlandi] SEO metadata, EN/RU canonical ve hreflang, TravelAgency schema, social metadata ve favicon deyişikliyi production-in v1 kod bazasina ayrica tetbiq edildi; public redesign goturulmedi.
+- [Tamamlandi] Production sitemap EN ve RU ana sehife URL-lerini ve dil alternativlerini ehtiva edir.
+- [Davam edir] Production branch-i deploy et; homepage, favicon, sitemap ve robots cavablarini yoxla.
+- [Bloker] Search Console sessiyasi browser alətinde gorunmur; URL Inspection ve Sitemap submission Google hesabinda icra olunmayib.
+- [Qeyd] Ayrica tur URL-leri yoxdur ve prod database tur melumatlarinda test/keyfiyyetsiz metnler var. Yeni index sehifeleri ucun real tur marşrut ve tesvirleri lazimdir.

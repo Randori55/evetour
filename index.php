@@ -15,6 +15,20 @@ $aboutBody = $locale === 'ru'
 $aboutButton = $locale === 'ru'
     ? ($about['button_text_ru'] ?: $about['button_text_en'] ?: $about['button_text'])
     : ($about['button_text_en'] ?: $about['button_text']);
+$siteName = trim((string)setting('site_name', 'EVE Tour Team'));
+if ($siteName === '' || strcasecmp($siteName, 'Your Travel Company') === 0) $siteName = 'EVE Tour Team';
+if (trim((string)$aboutTitle) === 'Welcome to EVE tour!') {
+    $aboutTitle = $locale === 'ru'
+        ? 'Индивидуальные экскурсии по Азербайджану с местными гидами'
+        : 'Private Tours in Azerbaijan with Local Guides';
+}
+$seoTitle = $locale === 'ru'
+    ? 'Экскурсии по Азербайджану | '.$siteName
+    : 'Private Tours in Azerbaijan | '.$siteName;
+$seoDescription = $locale === 'ru'
+    ? 'Откройте Баку и Азербайджан с местной командой EVE Tour Team. Выберите частную экскурсию и свяжитесь с нами для планирования поездки.'
+    : 'Explore Baku and Azerbaijan with the local EVE Tour Team. Browse private tours and contact us to plan your trip with local guides.';
+$canonicalUrl = 'https://evetour.az/'.($locale === 'ru' ? '?lang=ru' : '?lang=en');
 $heroEyebrow = setting('hero_eyebrow', 'PRIVATE TRAVEL - LOCAL EXPERIENCES');
 if ($locale === 'ru') {
     if (empty($about['title_ru']) && trim($aboutTitle) === 'Welcome to EVE tour!') $aboutTitle = tr('hero_title_default');
@@ -48,7 +62,7 @@ foreach($reviews as &$review) $review['image']=site_image($review['image'] ?? ''
 unset($review);
 
 ?>
-<!doctype html><html lang="<?=e($locale)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=e(setting('site_name'))?> | Private Tours in Azerbaijan</title><meta name="description" content="Discover Azerbaijan with EVE Tour Team. Book private Baku tours and local travel experiences with professional guides."><link rel="canonical" href="https://evetour.az/"><meta property="og:type" content="website"><meta property="og:title" content="EVE Tour Team | Private Tours in Azerbaijan"><meta property="og:description" content="Book private Baku tours and local travel experiences with EVE Tour Team."><meta property="og:url" content="https://evetour.az/"><meta property="og:image" content="https://evetour.az/assets/img/favicon.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/jpeg" href="/assets/img/favicon.jpg"><link rel="apple-touch-icon" href="/assets/img/favicon.jpg"><?php if(!empty($heroSlides[0]['image'])):?><link rel="preload" as="image" href="<?=e($heroSlides[0]['image'])?>" fetchpriority="high"><?php endif;?><link rel="stylesheet" href="assets/css/style.css?v=20261008"><link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261008"><link rel="stylesheet" href="assets/css/reviews-slider.css?v=20261008"></head><body>
+<!doctype html><html lang="<?=e($locale)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=e($seoTitle)?></title><meta name="description" content="<?=e($seoDescription)?>"><link rel="canonical" href="<?=e($canonicalUrl)?>"><link rel="alternate" hreflang="en" href="https://evetour.az/?lang=en"><link rel="alternate" hreflang="ru" href="https://evetour.az/?lang=ru"><link rel="alternate" hreflang="x-default" href="https://evetour.az/?lang=en"><meta property="og:type" content="website"><meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:title" content="<?=e($seoTitle)?>"><meta property="og:description" content="<?=e($seoDescription)?>"><meta property="og:url" content="<?=e($canonicalUrl)?>"><meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=e($seoTitle)?>"><meta name="twitter:description" content="<?=e($seoDescription)?>"><meta name="twitter:image" content="https://evetour.az/assets/img/logo-mark.png"><link rel="icon" type="image/png" sizes="100x100" href="/assets/img/logo-mark.png"><link rel="apple-touch-icon" href="/assets/img/logo-mark.png"><script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'TravelAgency','name'=>$siteName,'url'=>'https://evetour.az/','logo'=>'https://evetour.az/assets/img/logo-mark.png','description'=>$seoDescription],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script><?php if(!empty($heroSlides[0]['image'])):?><link rel="preload" as="image" href="<?=e($heroSlides[0]['image'])?>" fetchpriority="high"><?php endif;?><link rel="stylesheet" href="assets/css/style.css?v=20261008"><link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261008"><link rel="stylesheet" href="assets/css/reviews-slider.css?v=20261008"></head><body>
 <header><div class="nav"><a class="logo" href="#about" aria-label="EVE TOUR TEAM"><img class="site-logo" src="assets/img/logo-mark.png" alt=""><span class="brand-lockup"><strong>EVE <em>TOUR</em></strong><small>TEAM</small></span></a><nav><a href="#about"><?=e(tr('about'))?></a><a href="#tours"><?=e(tr('tours'))?></a><a href="#reviews"><?=e(tr('reviews'))?></a><a href="#contact"><?=e(tr('contact'))?></a></nav><div class="nav-actions"><div class="language-switcher"><?php foreach(supported_locales() as $code=>$label):?><a class="<?=$locale===$code?'active':''?>" href="?lang=<?=e($code)?>"><?=e($label)?></a><?php endforeach;?></div><a class="navbtn" href="#contact"><?=e(tr('book_now'))?></a></div></div></header><main>
 
     <section id="about" class="hero"><div class="hero-image" id="hero-image" style="background-image:url('<?=e($heroSlides[0]['image'])?>');background-position:<?=$heroSlides[0]['x']?>% <?=$heroSlides[0]['y']?>%"></div><div class="hero-overlay"></div><div class="hero-content"><span class="eyebrow"><?=e(setting('hero_eyebrow','PRIVATE TRAVEL • LOCAL EXPERIENCES'))?></span>

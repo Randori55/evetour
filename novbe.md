@@ -157,5 +157,7 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Hazirlandi] News metadatalari yenilendi ve CollectionPage/BreadcrumbList JSON-LD elave edildi.
 - [Hazirlandi] `www.evetour.az` ucun production Railway custom domain yaradildi ve `.htaccess`-de esas domene 301 yonlendirme elave edildi.
 - [Bloker] Railway DNS yoxlamasi CNAME teleb edir: `www` -> `4n46ui2p.up.railway.app`; DNS aktivlesmeden www domain ve 301 live yoxlanmayacaq.
-- [Gozleyir] Kodu production-a deploy edib canonical/metadata/schema ve sitemap live cavablarini yoxlamaq lazimdir.
+- [Tamamlandi] Railway production deploy `46c01048-b2c7-49cc-a9f6-33cb4c7b290d` SUCCESS oldu; EN/RU title, canonical, hreflang, schema, tur `<img>` markup, News schema ve sitemap live yoxlanildi.
+- [Tamamlandi] HTTP->HTTPS redirect 301 saxlanildi; sitemap.xml 200 application/xml qaytardi.
+- [Bloker] `www.evetour.az` Railway custom domaini yaradildi, amma DNS CNAME yoxlamasi hele `www` -> `4n46ui2p.up.railway.app` teleb edir; DNS set olunandan sonra www->apex 301 live tesdiqlene biler.
 - [Qeyd] Google indexlenme ve ranking neticesine zemanet vermir; Search Console-da URL Inspection/sitemap request bu muhite qosulmus hesab sessiyasi olmadan icra edilmir.

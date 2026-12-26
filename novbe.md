@@ -142,3 +142,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Hazirlandi] Mobil menyu CSS-i ayrica fayla cixarildi; News linki 900px ve daha dar ekranlarda menyu acilanda gorunur.
 - [Tamamlandi] Railway staging deploy `7ad44cb8-c0b6-48f1-aada-a963223dec9d` SUCCESS oldu; ana sehife, News sehifesi ve mobil CSS 200 qaytardi, ana sehife HTML-ində mobil menyu duymesi ve News linki gorundu.
 - [Qeyd] Mobil naviqasiya deyisikliyi yalniz staging-de saxlanildi; production-a kecirilmeyib.
+
+## Mobil News naviqasiyasinin productiona kecidi
+
+- [Tamamlandi] Staging-de yoxlanmis mobil menu deyisikliyi production `main` branch-e kecirildi; Railway deploy `eaf8af40-652f-49db-bfb4-705a15a1d7ea` SUCCESS oldu.
+- [Tamamlandi] Production ana sehife mobil menu duymesini ve News linkini qaytardi; News sehifesi ve mobil CSS 200 cavab verdi.
+- [Qeyd] `v1` tag-i production kecidinden evvelki baz versiyada saxlanildi.

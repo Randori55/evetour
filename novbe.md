@@ -128,3 +128,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Sitemap EN/RU ana sehifelerini ve News sehifesini elave etmek ucun yenilendi.
 - [Tamamlandi] Railway staging deploy 9db21afe-8678-4e0f-a9a3-0250b4e42f70 SUCCESS oldu; News EN/RU sehifeleri, stylesheet ve sitemap 200 qaytardi, admin/news.php login telebine gore 302 qaytardi.
 
+
+## News sehifesinin productiona kecidi
+
+- [Tamamlandi] Production main staging-deki production bazali News kodu ile fast-forward edildi; Railway production deploy 3ec28bde-9665-483d-ac34-3251a812121f SUCCESS oldu.
+- [Tamamlandi] Live evetour.az News EN/RU title ve H1 dogrulandi; news.css 200, sitemap-de 2 News URL, admin login 200 ve admin/news.php login telebine gore 302 qaytardi.
+- [Qeyd] Production DB-de news cedveli ilk public News sorugunda runtime migration ile yaradildi; staging ve production news melumat bazalari ayridir.

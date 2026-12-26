@@ -9,6 +9,14 @@ if(!$tour){http_response_code(404);exit('Tour not found.');}
 $siteName=trim((string)setting('site_name','EVE Tour Team'));
 if($siteName===''||strcasecmp($siteName,'Your Travel Company')===0)$siteName='EVE Tour Team';
 $title=$locale==='ru'?($tour['title_ru']?:$tour['title_en']?:$tour['title']):($tour['title_en']?:$tour['title']);
+$seoTourTitle=$title;
+if(preg_match('/^.{49}/u',$title)){
+    preg_match('/^.{1,48}/u',$title,$titleMatch);
+    $seoTitlePart=$titleMatch[0]??$title;
+    $lastSpace=strrpos($seoTitlePart,' ');
+    if($lastSpace!==false)$seoTitlePart=substr($seoTitlePart,0,$lastSpace);
+    $seoTourTitle=rtrim($seoTitlePart).'…';
+}
 $description=$locale==='ru'?($tour['description_ru']?:$tour['description_en']?:$tour['description']):($tour['description_en']?:$tour['description']);
 $description=trim((string)$description);
 $descriptionText=trim(preg_replace('/\s+/u',' ',strip_tags($description)));
@@ -16,7 +24,7 @@ if($descriptionText==='')$descriptionText=$locale==='ru'?'Свяжитесь с 
 if(preg_match('/^.{1,170}(?:\s|$)/u',$descriptionText,$descriptionMatch))$metaDescription=trim($descriptionMatch[0]);else $metaDescription=$descriptionText;
 $image=site_image($tour['image']??'');
 $canonicalUrl='https://evetour.az/tour.php?id='.$id.'&lang='.$locale;
-$pageTitle=$title.' | '.($locale==='ru'?'Тур в Баку и Азербайджане':'Baku & Azerbaijan Tour').' | '.$siteName;
+$pageTitle=$seoTourTitle.' | '.$siteName;
 $schema=['@context'=>'https://schema.org','@graph'=>[
     ['@type'=>'TouristTrip','@id'=>$canonicalUrl.'#tour','name'=>$title,'description'=>$descriptionText,'url'=>$canonicalUrl,'image'=>'https://evetour.az'.$image,'provider'=>['@type'=>'TravelAgency','@id'=>'https://evetour.az/#organization','name'=>$siteName]],
     ['@type'=>'BreadcrumbList','itemListElement'=>[

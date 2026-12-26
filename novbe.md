@@ -104,3 +104,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Bloker] Search Console sessiyasi browser alÉ™tinde gorunmur; URL Inspection ve Sitemap submission Google hesabinda icra olunmayib.
 - [Qeyd] Ayrica tur URL-leri yoxdur ve prod database tur melumatlarinda test/keyfiyyetsiz metnler var. Yeni index sehifeleri ucun real tur marÅŸrut ve tesvirleri lazimdir.
 
+
+## Production favicon source ve Search Console
+
+- [Tamamlandi] Verilen C:\Saytlar\EVE\Logo.jpg fayli movcud deyildi; eyni qovluqdaki Logo.png (512x512, seffaf fonlu) yoxlanildi, favicon.png kimi kvadrat ikon hazirlandi ve production HTML linki deyisdirildi.
+- [Davam edir] Favicon deyisikliyini production-a gonder, /assets/img/favicon.png ucun 200 image/png ve HTML favicon linkini yoxla.
+- [Bloker] Istifadecinin verdiyi Search Console linki web alətinde acilmadi, browser alətinde ise apps/browsers bos qayitdi. Search Console URL Inspection ve sitemap submission bu muhite qosulmus hesab sessiyasi olmadan icra edilmir.

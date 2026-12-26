@@ -3,11 +3,35 @@ require __DIR__.'/includes/functions.php';
 $locale=current_locale();
 ensure_news_table();
 $items=$pdo->query('SELECT id,body_en,body_ru,image,created_at FROM news ORDER BY created_at DESC,id DESC')->fetchAll();
-$siteName='EVE Tour Team';
-$pageTitle=$locale==='ru'?'Новости EVE Tour Team':'News from EVE Tour Team';
+$siteName=trim((string)setting('site_name','EVE Tour Team'));
+if($siteName===''||strcasecmp($siteName,'Your Travel Company')===0)$siteName='EVE Tour Team';
+$newsUrl='https://evetour.az/news.php?lang='.$locale;
+$pageTitle=$locale==='ru'?'Новости путешествий по Азербайджану | '.$siteName:'Azerbaijan Travel News & Stories | '.$siteName;
 $pageDescription=$locale==='ru'
-    ? 'Новости и истории EVE Tour Team о путешествиях по Азербайджану.'
-    : 'News and travel stories from EVE Tour Team, featuring places and experiences across Azerbaijan.';
+    ? 'Новости, места и истории о путешествиях по Баку и Азербайджану от команды '.$siteName.'.'
+    : 'Travel news, places and stories from '.$siteName.', featuring experiences across Baku and Azerbaijan.';
+$newsSchema=[
+    '@context'=>'https://schema.org',
+    '@graph'=>[
+        [
+            '@type'=>'CollectionPage',
+            '@id'=>$newsUrl.'#webpage',
+            'url'=>$newsUrl,
+            'name'=>$pageTitle,
+            'description'=>$pageDescription,
+            'inLanguage'=>$locale,
+            'isPartOf'=>['@type'=>'WebSite','@id'=>'https://evetour.az/#website','name'=>$siteName,'url'=>'https://evetour.az/'],
+            'about'=>['@type'=>'Thing','name'=>$locale==='ru'?'Путешествия по Азербайджану':'Travel in Azerbaijan'],
+        ],
+        [
+            '@type'=>'BreadcrumbList',
+            'itemListElement'=>[
+                ['@type'=>'ListItem','position'=>1,'name'=>$locale==='ru'?'Главная':'Home','item'=>'https://evetour.az/?lang='.$locale],
+                ['@type'=>'ListItem','position'=>2,'name'=>$locale==='ru'?'Новости':'News','item'=>$newsUrl],
+            ],
+        ],
+    ],
+];
 ?>
 <!doctype html>
 <html lang="<?=e($locale)?>">
@@ -20,13 +44,21 @@ $pageDescription=$locale==='ru'
   <link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en">
   <link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru">
   <link rel="alternate" hreflang="x-default" href="https://evetour.az/news.php?lang=en">
+  <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>">
+  <meta property="og:site_name" content="<?=e($siteName)?>">
   <meta property="og:type" content="website">
   <meta property="og:title" content="<?=e($pageTitle)?>">
   <meta property="og:description" content="<?=e($pageDescription)?>">
   <meta property="og:url" content="https://evetour.az/news.php?lang=<?=e($locale)?>">
   <meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png">
+  <meta property="og:image:alt" content="<?=e($siteName)?> logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?=e($pageTitle)?>">
+  <meta name="twitter:description" content="<?=e($pageDescription)?>">
+  <meta name="twitter:image" content="https://evetour.az/assets/img/logo-mark.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/news.css?v=20261226">
+  <script type="application/ld+json"><?=json_encode($newsSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
   <header class="journal-nav">

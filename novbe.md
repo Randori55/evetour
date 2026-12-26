@@ -148,3 +148,14 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Staging-de yoxlanmis mobil menu deyisikliyi production `main` branch-e kecirildi; Railway deploy `eaf8af40-652f-49db-bfb4-705a15a1d7ea` SUCCESS oldu.
 - [Tamamlandi] Production ana sehife mobil menu duymesini ve News linkini qaytardi; News sehifesi ve mobil CSS 200 cavab verdi.
 - [Qeyd] `v1` tag-i production kecidinden evvelki baz versiyada saxlanildi.
+
+## Production SEO yenilenmesi
+
+- [Hazirlandi] Ana sehife EN/RU title ve description metadatalari Baku/Azerbaijan private tour axtaris niyyetine uygunlasdirildi; canonical ve hreflang saxlanildi.
+- [Hazirlandi] Ana sehifeye TravelAgency, WebSite ve WebPage JSON-LD qrafi elave edildi; saytin tesdiqli telefon/e-mail deyerleri varsa structured data-ya daxil edilir.
+- [Hazirlandi] Ana sehifenin tur fotolari botlar ucun oxuna bilen `img` ve locale title alt metni ile verildi; sekiller lazy load olunur. Rusca review/contact bolme metnleri artiq server terefde render edilir.
+- [Hazirlandi] News metadatalari yenilendi ve CollectionPage/BreadcrumbList JSON-LD elave edildi.
+- [Hazirlandi] `www.evetour.az` ucun production Railway custom domain yaradildi ve `.htaccess`-de esas domene 301 yonlendirme elave edildi.
+- [Bloker] Railway DNS yoxlamasi CNAME teleb edir: `www` -> `4n46ui2p.up.railway.app`; DNS aktivlesmeden www domain ve 301 live yoxlanmayacaq.
+- [Gozleyir] Kodu production-a deploy edib canonical/metadata/schema ve sitemap live cavablarini yoxlamaq lazimdir.
+- [Qeyd] Google indexlenme ve ranking neticesine zemanet vermir; Search Console-da URL Inspection/sitemap request bu muhite qosulmus hesab sessiyasi olmadan icra edilmir.

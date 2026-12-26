@@ -23,12 +23,56 @@ if (trim((string)$aboutTitle) === 'Welcome to EVE tour!') {
         : 'Private Tours in Azerbaijan with Local Guides';
 }
 $seoTitle = $locale === 'ru'
-    ? 'Экскурсии по Азербайджану | '.$siteName
-    : 'Private Tours in Azerbaijan | '.$siteName;
+    ? 'Индивидуальные туры по Баку и Азербайджану | '.$siteName
+    : 'Private Tours in Azerbaijan & Baku | '.$siteName;
 $seoDescription = $locale === 'ru'
-    ? 'Откройте Баку и Азербайджан с местной командой EVE Tour Team. Выберите частную экскурсию и свяжитесь с нами для планирования поездки.'
-    : 'Explore Baku and Azerbaijan with the local EVE Tour Team. Browse private tours and contact us to plan your trip with local guides.';
+    ? 'Откройте Баку и Азербайджан с местными гидами EVE Tour Team. Выберите индивидуальную экскурсию и спланируйте поездку вместе с нами.'
+    : 'Explore Baku and Azerbaijan with local guides. Discover private tours and flexible experiences with EVE Tour Team, then plan your trip with us.';
 $canonicalUrl = 'https://evetour.az/'.($locale === 'ru' ? '?lang=ru' : '?lang=en');
+$siteEmail = trim((string)setting('email'));
+$sitePhone = trim((string)setting('phone'));
+$siteLogoUrl = 'https://evetour.az/assets/img/logo-mark.png';
+$siteSchema = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'TravelAgency',
+            '@id' => 'https://evetour.az/#organization',
+            'name' => $siteName,
+            'url' => 'https://evetour.az/',
+            'logo' => ['@type' => 'ImageObject', 'url' => $siteLogoUrl],
+            'image' => $siteLogoUrl,
+            'description' => $seoDescription,
+            'areaServed' => ['@type' => 'Country', 'name' => 'Azerbaijan'],
+            'knowsLanguage' => ['en', 'ru'],
+            'contactPoint' => array_filter([
+                '@type' => 'ContactPoint',
+                'contactType' => 'customer service',
+                'telephone' => $sitePhone !== '' ? $sitePhone : null,
+                'email' => filter_var($siteEmail, FILTER_VALIDATE_EMAIL) ? $siteEmail : null,
+                'availableLanguage' => ['English', 'Russian'],
+            ]),
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => 'https://evetour.az/#website',
+            'url' => 'https://evetour.az/',
+            'name' => $siteName,
+            'publisher' => ['@id' => 'https://evetour.az/#organization'],
+            'inLanguage' => $locale,
+        ],
+        [
+            '@type' => 'WebPage',
+            '@id' => $canonicalUrl.'#webpage',
+            'url' => $canonicalUrl,
+            'name' => $seoTitle,
+            'description' => $seoDescription,
+            'isPartOf' => ['@id' => 'https://evetour.az/#website'],
+            'about' => ['@id' => 'https://evetour.az/#organization'],
+            'inLanguage' => $locale,
+        ],
+    ],
+];
 $heroEyebrow = setting('hero_eyebrow', 'PRIVATE TRAVEL - LOCAL EXPERIENCES');
 if ($locale === 'ru') {
     if (empty($about['title_ru']) && trim($aboutTitle) === 'Welcome to EVE tour!') $aboutTitle = tr('hero_title_default');
@@ -62,7 +106,7 @@ foreach($reviews as &$review) $review['image']=site_image($review['image'] ?? ''
 unset($review);
 
 ?>
-<!doctype html><html lang="<?=e($locale)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=e($seoTitle)?></title><meta name="description" content="<?=e($seoDescription)?>"><link rel="canonical" href="<?=e($canonicalUrl)?>"><link rel="alternate" hreflang="en" href="https://evetour.az/?lang=en"><link rel="alternate" hreflang="ru" href="https://evetour.az/?lang=ru"><link rel="alternate" hreflang="x-default" href="https://evetour.az/?lang=en"><meta property="og:type" content="website"><meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:title" content="<?=e($seoTitle)?>"><meta property="og:description" content="<?=e($seoDescription)?>"><meta property="og:url" content="<?=e($canonicalUrl)?>"><meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=e($seoTitle)?>"><meta name="twitter:description" content="<?=e($seoDescription)?>"><meta name="twitter:image" content="https://evetour.az/assets/img/logo-mark.png"><link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="apple-touch-icon" href="/assets/img/favicon.png"><script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'TravelAgency','name'=>$siteName,'url'=>'https://evetour.az/','logo'=>'https://evetour.az/assets/img/logo-mark.png','description'=>$seoDescription],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script><?php if(!empty($heroSlides[0]['image'])):?><link rel="preload" as="image" href="<?=e($heroSlides[0]['image'])?>" fetchpriority="high"><?php endif;?><link rel="stylesheet" href="assets/css/style.css?v=20261008"><link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261008"><link rel="stylesheet" href="assets/css/reviews-slider.css?v=20261008"><link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226"></head><body>
+<!doctype html><html lang="<?=e($locale)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=e($seoTitle)?></title><meta name="description" content="<?=e($seoDescription)?>"><link rel="canonical" href="<?=e($canonicalUrl)?>"><link rel="alternate" hreflang="en" href="https://evetour.az/?lang=en"><link rel="alternate" hreflang="ru" href="https://evetour.az/?lang=ru"><link rel="alternate" hreflang="x-default" href="https://evetour.az/?lang=en"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="website"><meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:title" content="<?=e($seoTitle)?>"><meta property="og:description" content="<?=e($seoDescription)?>"><meta property="og:url" content="<?=e($canonicalUrl)?>"><meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png"><meta property="og:image:alt" content="<?=e($siteName)?> logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=e($seoTitle)?>"><meta name="twitter:description" content="<?=e($seoDescription)?>"><meta name="twitter:image" content="https://evetour.az/assets/img/logo-mark.png"><link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="apple-touch-icon" href="/assets/img/favicon.png"><script type="application/ld+json"><?=json_encode($siteSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script><?php if(!empty($heroSlides[0]['image'])):?><link rel="preload" as="image" href="<?=e($heroSlides[0]['image'])?>" fetchpriority="high"><?php endif;?><link rel="stylesheet" href="assets/css/style.css?v=20261226"><link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261008"><link rel="stylesheet" href="assets/css/reviews-slider.css?v=20261008"><link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226"></head><body>
 <header><div class="nav"><a class="logo" href="#about" aria-label="EVE TOUR TEAM"><img class="site-logo" src="assets/img/logo-mark.png" alt=""><span class="brand-lockup"><strong>EVE <em>TOUR</em></strong><small>TEAM</small></span></a><nav id="primary-navigation" aria-label="Primary navigation"><a href="#about"><?=e(tr('about'))?></a><a href="#tours"><?=e(tr('tours'))?></a><a href="#reviews"><?=e(tr('reviews'))?></a><a href="news.php?lang=<?=e($locale)?>"><?=e(tr('news'))?></a><a href="#contact"><?=e(tr('contact'))?></a></nav><div class="nav-actions"><div class="language-switcher"><?php foreach(supported_locales() as $code=>$label):?><a class="<?=$locale===$code?'active':''?>" href="?lang=<?=e($code)?>"><?=e($label)?></a><?php endforeach;?></div><a class="navbtn" href="#contact"><?=e(tr('book_now'))?></a><button class="nav-toggle" type="button" aria-label="<?=e(tr('open_menu'))?>" aria-controls="primary-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button></div></div></header><main>
 
     <section id="about" class="hero"><div class="hero-image" id="hero-image" style="background-image:url('<?=e($heroSlides[0]['image'])?>');background-position:<?=$heroSlides[0]['x']?>% <?=$heroSlides[0]['y']?>%"></div><div class="hero-overlay"></div><div class="hero-content"><span class="eyebrow"><?=e(setting('hero_eyebrow','PRIVATE TRAVEL • LOCAL EXPERIENCES'))?></span>
@@ -70,12 +114,12 @@ unset($review);
 <p><?=nl2br(e($aboutBody))?></p>
 <a class="btn" href="<?=e($about['button_url'])?>"><?=e($aboutButton)?> →</a>
 </div></section>
-<section id="tours" class="section"><div class="section-title"><span><?=e(tr('tour_label'))?></span><h2><?=e(tr('choose_experience'))?></h2></div><div class="tour-grid"><?php foreach($tours as $index=>$t): ?><article class="tour<?=$index===0 ? ' first-tour' : ''?>"><div class="tour-img" style="background-image:url('<?=e($t['image'] ?: 'assets/img/placeholder.svg')?>')"></div><div class="tour-body">
+<section id="tours" class="section"><div class="section-title"><span><?=e(tr('tour_label'))?></span><h2><?=e(tr('choose_experience'))?></h2></div><div class="tour-grid"><?php foreach($tours as $index=>$t): ?><article class="tour<?=$index===0 ? ' first-tour' : ''?>"><div class="tour-img"><img src="<?=e($t['image'] ?: 'assets/img/placeholder.svg')?>" alt="<?=e($t['display_title'])?>" loading="lazy" decoding="async"></div><div class="tour-body">
     <h3><?=e($t['display_title'])?></h3>
 <p><?=e($t['display_description'])?></p>
     <?php if($t['price']):?><b><?=e($t['price'])?></b><?php endif;?></div></article><?php endforeach;?></div></section>
-<section id="reviews" class="section reviews"><div class="section-title"><span>Feedbacks - our reviews</span><h2>What our guests say</h2></div><div class="reviews-slider"><button class="review-arrow review-arrow-prev" type="button" aria-label="Previous review">←</button><div class="review-viewport"><div class="review-track"><?php foreach($reviews as $r): ?><article class="review"><img src="<?=e($r['image'] ?: 'assets/img/avatar.svg')?>" alt="Review image" loading="eager" decoding="async"></article><?php endforeach;?></div></div><button class="review-arrow review-arrow-next" type="button" aria-label="Next review">→</button></div></section>
-<section id="contact" class="contact"><div><span class="eyebrow">CONTACT</span><h2>Let's plan your next trip.</h2><p>Send us your wishes and we'll prepare a personal proposal.</p></div><form method="post" action="contact.php" target="_blank"><input type="hidden" name="lang" value="<?=e($locale)?>"><input type="hidden" name="device" value=""><input name="name" placeholder="Your name" required><textarea name="message" rows="5" placeholder="Your message" required></textarea><button class="btn">Send request</button></form></section></main><footer><div><?=e(setting('site_name'))?></div><div><a href="news.php?lang=<?=e($locale)?>"><?=e(tr('news'))?></a></div><div><?=e(setting('email'))?> · <?=e(setting('phone'))?></div></footer>
+<section id="reviews" class="section reviews"><div class="section-title"><span><?=e(tr('review_label'))?></span><h2><?=e(tr('what_guests_say'))?></h2></div><div class="reviews-slider"><button class="review-arrow review-arrow-prev" type="button" aria-label="<?=e(tr('previous_review'))?>">←</button><div class="review-viewport"><div class="review-track"><?php foreach($reviews as $index=>$r): ?><article class="review"><img src="<?=e($r['image'] ?: 'assets/img/avatar.svg')?>" alt="<?=e(trim((string)$r['name']).($r['location'] ? ' — '.$r['location'] : ''))?>" loading="<?=$index===0?'eager':'lazy'?>" decoding="async"></article><?php endforeach;?></div></div><button class="review-arrow review-arrow-next" type="button" aria-label="<?=e(tr('next_review'))?>">→</button></div></section>
+<section id="contact" class="contact"><div><span class="eyebrow"><?=e(tr('contact_label'))?></span><h2><?=e(tr('plan_trip'))?></h2><p><?=e(tr('contact_intro'))?></p></div><form method="post" action="contact.php" target="_blank"><input type="hidden" name="lang" value="<?=e($locale)?>"><input type="hidden" name="device" value=""><input name="name" placeholder="<?=e(tr('your_name'))?>" required><textarea name="message" rows="5" placeholder="<?=e(tr('your_message'))?>" required></textarea><button class="btn"><?=e(tr('send_request'))?></button></form></section></main><footer><div><?=e($siteName)?></div><div><a href="news.php?lang=<?=e($locale)?>"><?=e(tr('news'))?></a></div><div><?=e($siteEmail)?> · <?=e($sitePhone)?></div></footer>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

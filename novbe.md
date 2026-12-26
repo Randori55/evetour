@@ -111,3 +111,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Favicon production-a gonderildi; /assets/img/favicon.png 200 image/png qaytardi ve HTML linki yeni fayla baxir.
 - [Bloker] Istifadecinin verdiyi Search Console linki web alətinde acilmadi, browser alətinde ise apps/browsers bos qayitdi. Search Console URL Inspection ve sitemap submission bu muhite qosulmus hesab sessiyasi olmadan icra edilmir.
 
+
+## Google neticesinde faviconun gorunmemesi
+
+- [Tamamlandi] Istifadecinin screenshot-u yoxlanildi: Google-da evvelki title/snippet ve standart globe favicon gorunur; live evetour.az HTML yeni title/description ve favicon.png linkini qaytarir.
+- [Tamamlandi] Production endpoint yoxlamasi: /assets/img/favicon.png 200 image/png, /robots.txt 200 text/plain, /sitemap.xml 200 application/xml.
+- [Bloker] Google-un cached search result-u Search Console URL Inspection olmadan zorla yenilemek olmur; browser/connected GSC session bu muhite qosulmayib.

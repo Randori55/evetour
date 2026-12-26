@@ -12,4 +12,16 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://evetour.az/?lang=ru" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evetour.az/?lang=en" />
   </url>
+  <url>
+    <loc>https://evetour.az/news.php?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evetour.az/news.php?lang=en" />
+  </url>
+  <url>
+    <loc>https://evetour.az/news.php?lang=ru</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evetour.az/news.php?lang=en" />
+  </url>
 </urlset>

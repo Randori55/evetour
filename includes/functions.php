@@ -11,6 +11,12 @@ function save_setting($key,$value){
  $pdo->prepare('INSERT INTO settings(name,value) VALUES(?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)')->execute([$key,$value]);
 }
 require_once __DIR__.'/storage.php';
+function ensure_news_table(){
+ global $pdo; static $ready=false;
+ if($ready) return;
+ $pdo->exec("CREATE TABLE IF NOT EXISTS news (id INT AUTO_INCREMENT PRIMARY KEY, body_en TEXT NOT NULL, body_ru TEXT NOT NULL, image VARCHAR(255) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $ready=true;
+}
 function site_image($path,$fallback='assets/img/placeholder.svg'){
  $relative=str_replace('\\','/',trim((string)$path));
  $asset=static fn($value)=>str_starts_with((string)$value,'/')?(string)$value:'/'.ltrim((string)$value,'/');
@@ -92,7 +98,7 @@ function save_uploaded_image($f,$section='misc',$slot=null){
  if(!is_uploaded_file($f['tmp_name'])) throw new Exception('The uploaded image is invalid. Please try again.');
  $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']); $map=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
  if(!isset($map[$mime])) throw new Exception('Only JPG, PNG and WebP images are allowed.');
- $section=preg_match('/^(reviews|tours|hero)$/',$section)?$section:'misc';
+ $section=preg_match('/^(reviews|tours|hero|news)$/',$section)?$section:'misc';
  $suffix=$slot!==null?preg_replace('/[^a-zA-Z0-9_-]/','',(string)$slot):bin2hex(random_bytes(8));
  $name=$section.'_'.$suffix.'.'.$map[$mime];
  if(getenv('EVE_S3_BUCKET')){

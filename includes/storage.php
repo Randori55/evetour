@@ -12,7 +12,7 @@ function bucket_client(){
  $client=new Aws\S3\S3Client(['version'=>'latest','region'=>$cfg['region'],'endpoint'=>$cfg['endpoint'],'use_path_style_endpoint'=>false,'signature_version'=>'v4','credentials'=>['key'=>$cfg['key'],'secret'=>$cfg['secret']]]);
  return $client;
 }
-function valid_bucket_image_key($key){return is_string($key)&&preg_match('~^(reviews|tours|hero)/[a-z0-9_-]+\.(jpg|png|webp)$~i',$key)===1;}
+function valid_bucket_image_key($key){return is_string($key)&&preg_match('~^(reviews|tours|hero|news)/[a-z0-9_-]+\.(jpg|png|webp)$~i',$key)===1;}
 function bucket_request($method,$key,$body='',$contentType='application/octet-stream'){
  if(!in_array($method,['PUT','DELETE'],true)||!valid_bucket_image_key($key))throw new RuntimeException('Invalid image bucket operation.');
  $cfg=bucket_config();$args=['Bucket'=>$cfg['bucket'],'Key'=>$key];

@@ -117,3 +117,13 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Istifadecinin screenshot-u yoxlanildi: Google-da evvelki title/snippet ve standart globe favicon gorunur; live evetour.az HTML yeni title/description ve favicon.png linkini qaytarir.
 - [Tamamlandi] Production endpoint yoxlamasi: /assets/img/favicon.png 200 image/png, /robots.txt 200 text/plain, /sitemap.xml 200 application/xml.
 - [Bloker] Google-un cached search result-u Search Console URL Inspection olmadan zorla yenilemek olmur; browser/connected GSC session bu muhite qosulmayib.
+
+## Staging production override ve bilingual News sehifesi
+
+- [Tamamlandi] Production main bazasi yeni staging isinin esasina goturuldu; staging branch-i hazir build yoxlandiqdan sonra production bazasi ile override edilmelidir.
+- [Tamamlandi] Dizayn istinadlari C:\Local Disk D\Dizayn-repolar.txt faylinda tapildi (istifadecinin gosterdiyi Dizayn-repolar qovlugu movcud deyil); travel landing page ve UI system istiqametleri yoxlanildi.
+- [Tamamlandi] Public News sehifesi, responsive editorial kart dizayni, EN/RU goruntuleme, ana sehife navigation linkleri ve bilingual metadata elave edildi.
+- [Tamamlandi] Admin panelde News CRUD, iki mecburi EN/RU metn sahesi, sekil yukleme/onizleme, CSRF yoxlamasi ve News dashboard linki elave edildi.
+- [Tamamlandi] News DB cedveli runtime migration ve schema.sql-a elave edildi; image bucket icazeleri news yolu ucun acildi.
+- [Tamamlandi] Sitemap EN/RU ana sehifelerini ve News sehifesini elave etmek ucun yenilendi.
+- [Davam edir] Deyisiklikleri staging branch-ine deploy et; public News EN/RU, admin login ve sitemap endpointlerini yoxla.

@@ -167,5 +167,7 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Hazirlandi] `/tours.php?lang=en|ru` SEO landing sehifesi ve `/tour.php?id=...&lang=en|ru` her tur ucun ayrica canonical sehifeler elave edildi.
 - [Hazirlandi] Ana sehifedeki tur kartlari detail sehifelerine link verir; her sehifede locale metadata, hreflang, breadcrumb ve TouristTrip/ItemList schema var.
 - [Hazirlandi] `/sitemap.xml` dinamik sitemap-a rewrite olunur; ana sehife, tours/news sehifeleri ve butun tur detail URL-leri EN/RU hreflang ile siyahiya daxil edilir.
-- [Gozleyir] PHP sintaksisini yoxla, production-a deploy et, yeni URL-leri ve dinamik sitemap-i live tesdiq et.
+- [Tamamlandi] PHP sintaksisi temizdir; Railway production deploy `7cd3e6cd-9c84-476b-a0cc-ae03bd832412` ve title duzelisinden sonra `d847dcad-7dc8-45c9-b538-1b0b1a9cb00f` SUCCESS oldu.
+- [Tamamlandi] Tours EN/RU ve tur detail EN/RU URL-leri 200 qaytardi; sitemap.xml 200 application/xml qaytardi ve 8 turun 16 dil URL-sini daxil etdi.
+- [Tamamlandi] Tur detail title-lari uzun DB adlarinda qisa SEO title ile gosterilir; H1 tam tur adini saxlayir.
 - [Qeyd] Birinci yer zemanet edilmir. Raqiblerde tur marşrutlari, xidmet detallari ve guclu reyler daha etraflidir; daha yaxsi netice ucun her turun dogru muddet, marşrut, dil, pickup ve qiymete daxil olan melumatlari admin panelde dolu olmalidir.

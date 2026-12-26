@@ -161,3 +161,11 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] HTTP->HTTPS redirect 301 saxlanildi; sitemap.xml 200 application/xml qaytardi.
 - [Bloker] `www.evetour.az` Railway custom domaini yaradildi, amma DNS CNAME yoxlamasi hele `www` -> `4n46ui2p.up.railway.app` teleb edir; DNS set olunandan sonra www->apex 301 live tesdiqlene biler.
 - [Qeyd] Google indexlenme ve ranking neticesine zemanet vermir; Search Console-da URL Inspection/sitemap request bu muhite qosulmus hesab sessiyasi olmadan icra edilmir.
+
+## Baku ve Azerbaijan tour keyword sehifeleri
+
+- [Hazirlandi] `/tours.php?lang=en|ru` SEO landing sehifesi ve `/tour.php?id=...&lang=en|ru` her tur ucun ayrica canonical sehifeler elave edildi.
+- [Hazirlandi] Ana sehifedeki tur kartlari detail sehifelerine link verir; her sehifede locale metadata, hreflang, breadcrumb ve TouristTrip/ItemList schema var.
+- [Hazirlandi] `/sitemap.xml` dinamik sitemap-a rewrite olunur; ana sehife, tours/news sehifeleri ve butun tur detail URL-leri EN/RU hreflang ile siyahiya daxil edilir.
+- [Gozleyir] PHP sintaksisini yoxla, production-a deploy et, yeni URL-leri ve dinamik sitemap-i live tesdiq et.
+- [Qeyd] Birinci yer zemanet edilmir. Raqiblerde tur marşrutlari, xidmet detallari ve guclu reyler daha etraflidir; daha yaxsi netice ucun her turun dogru muddet, marşrut, dil, pickup ve qiymete daxil olan melumatlari admin panelde dolu olmalidir.

@@ -120,10 +120,11 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 ## Staging production override ve bilingual News sehifesi
 
-- [Tamamlandi] Production main bazasi yeni staging isinin esasina goturuldu; staging branch-i hazir build yoxlandiqdan sonra production bazasi ile override edilmelidir.
+- [Tamamlandi] Production main bazasi esas goturuldu ve staging branch production kodu + News sehifesi ile override edildi.
 - [Tamamlandi] Dizayn istinadlari C:\Local Disk D\Dizayn-repolar.txt faylinda tapildi (istifadecinin gosterdiyi Dizayn-repolar qovlugu movcud deyil); travel landing page ve UI system istiqametleri yoxlanildi.
 - [Tamamlandi] Public News sehifesi, responsive editorial kart dizayni, EN/RU goruntuleme, ana sehife navigation linkleri ve bilingual metadata elave edildi.
 - [Tamamlandi] Admin panelde News CRUD, iki mecburi EN/RU metn sahesi, sekil yukleme/onizleme, CSRF yoxlamasi ve News dashboard linki elave edildi.
 - [Tamamlandi] News DB cedveli runtime migration ve schema.sql-a elave edildi; image bucket icazeleri news yolu ucun acildi.
 - [Tamamlandi] Sitemap EN/RU ana sehifelerini ve News sehifesini elave etmek ucun yenilendi.
-- [Davam edir] Deyisiklikleri staging branch-ine deploy et; public News EN/RU, admin login ve sitemap endpointlerini yoxla.
+- [Tamamlandi] Railway staging deploy 9db21afe-8678-4e0f-a9a3-0250b4e42f70 SUCCESS oldu; News EN/RU sehifeleri, stylesheet ve sitemap 200 qaytardi, admin/news.php login telebine gore 302 qaytardi.
+

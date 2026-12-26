@@ -134,3 +134,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Production main staging-deki production bazali News kodu ile fast-forward edildi; Railway production deploy 3ec28bde-9665-483d-ac34-3251a812121f SUCCESS oldu.
 - [Tamamlandi] Live evetour.az News EN/RU title ve H1 dogrulandi; news.css 200, sitemap-de 2 News URL, admin login 200 ve admin/news.php login telebine gore 302 qaytardi.
 - [Qeyd] Production DB-de news cedveli ilk public News sorugunda runtime migration ile yaradildi; staging ve production news melumat bazalari ayridir.
+
+## Mobil News naviqasiyasi ve v1
+
+- [Tamamlandi] Production-un News daxil olan versiyasi `v1` Git tag-i kimi yadda saxlanildi; bu tag staging ucun mobil naviqasiya deyisikliyini daxil etmir.
+- [Hazirlandi] Ana sehifenin mobil menyusuna a11y atributlu acma duymesi elave edildi; EN/RU acma-baqlama metnleri, Escape ve link secilende baglanma desteklenir.
+- [Hazirlandi] Mobil menyu CSS-i ayrica fayla cixarildi; News linki 900px ve daha dar ekranlarda menyu acilanda gorunur.
+- [Gozleyir] Deyisiklik staging-ə deploy olunub yoxlanmalidir; production-a kecirilmeyib.

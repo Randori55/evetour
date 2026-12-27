@@ -27,6 +27,74 @@ function site_image($path,$fallback='assets/img/placeholder.svg'){
  if($relative==='' || str_starts_with($relative,'/') || preg_match('~(?:^|/)\.\.(?:/|$)~',$relative)) return $asset($fallback);
  return is_file(dirname(__DIR__).'/'.$relative) ? $asset($relative) : $asset($fallback);
 }
+function public_tour_content(array $tour): array{
+ $titleEn=trim((string)(($tour['title_en']??'')?:($tour['title']??'')));
+ $titleRu=trim((string)($tour['title_ru']??''));
+ $descriptionEn=trim((string)(($tour['description_en']??'')?:($tour['description']??'')));
+ $descriptionRu=trim((string)($tour['description_ru']??''));
+ $normalTitle=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i',' ',$titleEn)));
+ $fallbacks=[
+  'azerbaijan tour transport'=>[
+   'title_en'=>'Azerbaijan Tours by Car: Guba, Shahdag, Gabala & Sheki',
+   'title_ru'=>'Туры по Азербайджану на автомобиле: Губа, Шахдаг, Габала и Шеки',
+   'description_en'=>'Travel from Baku to the destinations listed for this trip: Guba, Shahdag, Gabala and Sheki. The listing mentions Mercedes-Benz Vito and Viano vehicles. Contact EVE Tour Team to confirm the route, schedule, availability and current price.',
+   'description_ru'=>'Путешествуйте из Баку по направлениям этого тура: Губа, Шахдаг, Габала и Шеки. В описании указаны автомобили Mercedes-Benz Vito и Viano. Уточните у EVE Tour Team маршрут, расписание, наличие и актуальную цену.',
+  ],
+  'sheki tour'=>[
+   'title_en'=>'Sheki Tour in Azerbaijan',
+   'title_ru'=>'Экскурсия в Шеки, Азербайджан',
+   'description_en'=>'Explore Sheki with EVE Tour Team. Contact us to confirm the current route, duration, transport, guide language, availability and price for your preferred date.',
+   'description_ru'=>'Посетите Шеки вместе с EVE Tour Team. Свяжитесь с нами, чтобы уточнить маршрут, длительность, транспорт, язык гида, наличие мест и цену на выбранную дату.',
+  ],
+  'group tours'=>[
+   'title_en'=>'Group Tours in Baku and Azerbaijan',
+   'title_ru'=>'Групповые туры по Баку и Азербайджану',
+   'description_en'=>'Ask EVE Tour Team about currently available group tours. We can confirm destinations, dates, group size, what is included and the current price before you book.',
+   'description_ru'=>'Уточните у EVE Tour Team, какие групповые туры доступны сейчас. До бронирования мы подтвердим направления, даты, размер группы, включённые услуги и актуальную цену.',
+  ],
+  'absheron gobsutan'=>[
+   'title_en'=>'Absheron and Gobustan Tour',
+   'title_ru'=>'Экскурсия на Апшерон и в Гобустан',
+   'description_en'=>'Explore the Absheron Peninsula and Gobustan with EVE Tour Team. Contact us to confirm the included stops, duration, transport, guide language, availability and price for your date.',
+   'description_ru'=>'Посетите Апшеронский полуостров и Гобустан вместе с EVE Tour Team. Уточните список остановок, длительность, транспорт, язык гида, наличие мест и цену на выбранную дату.',
+  ],
+  'baku city tour'=>[
+   'title_en'=>'Baku City Tour',
+   'title_ru'=>'Экскурсия по Баку',
+   'description_en'=>'Explore Baku on a city tour with EVE Tour Team. Contact us to confirm the sights, duration, pickup details, guide language, availability and price for your date.',
+   'description_ru'=>'Познакомьтесь с Баку на городской экскурсии от EVE Tour Team. Уточните достопримечательности, длительность, детали встречи, язык гида, наличие мест и цену на выбранную дату.',
+  ],
+  'gabala tour'=>[
+   'title_en'=>'Gabala Tour in Azerbaijan',
+   'title_ru'=>'Тур в Габалу, Азербайджан',
+   'description_en'=>'Plan a trip to Gabala with EVE Tour Team. Contact us to confirm the route, duration, transport, guide language, availability and current price for your preferred date.',
+   'description_ru'=>'Запланируйте поездку в Габалу вместе с EVE Tour Team. Уточните маршрут, длительность, транспорт, язык гида, наличие мест и актуальную цену на выбранную дату.',
+  ],
+ ];
+ $fallback=null;
+ foreach($fallbacks as $needle=>$candidate){if(str_contains($normalTitle,$needle)){$fallback=$candidate;break;}}
+ if($fallback){
+  if($normalTitle==='azerbaijan tour transport guba shahdag gabala sheki mercedes vito viano baku')$titleEn=$fallback['title_en'];
+  if($normalTitle==='absheron gobsutan tour')$titleEn=$fallback['title_en'];
+  if($titleRu==='')$titleRu=$fallback['title_ru'];
+  $plainDescription=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionEn)));
+  if(strlen($plainDescription)<70||preg_match('/^(?:sdfsdf|3ererw)$/i',$plainDescription))$descriptionEn=$fallback['description_en'];
+  $plainRussian=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionRu)));
+  if($plainRussian===''||$plainRussian===$plainDescription)$descriptionRu=$fallback['description_ru'];
+ }
+ $plainEn=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionEn)));
+ $plainRu=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionRu)));
+ return [
+  'title_en'=>$titleEn,
+  'title_ru'=>$titleRu,
+  'description_en'=>$descriptionEn,
+  'description_ru'=>$descriptionRu,
+  'display_title'=>$titleRu!==''?$titleRu:$titleEn,
+  'display_description'=>$descriptionRu!==''?$descriptionRu:$descriptionEn,
+  'index_en'=>$titleEn!==''&&strlen($plainEn)>=70,
+  'index_ru'=>$titleRu!==''&&strlen($plainRu)>=70&&$titleRu!==$titleEn&&$plainRu!==$plainEn,
+ ];
+}
 function ensure_generated_id_columns(){
  global $pdo;
  static $checked=false;

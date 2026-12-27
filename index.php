@@ -91,15 +91,10 @@ $tours=$pdo->query('SELECT * FROM tours ORDER BY sort_order,id LIMIT 8')->fetchA
 
 foreach($tours as &$tour){
     $tour['image']=site_image($tour['image'] ?? '');
-    $tour['display_title'] = $locale === 'ru'
-        ? ($tour['title_ru'] ?: $tour['title_en'] ?: $tour['title'])
-        : ($tour['title_en'] ?: $tour['title']);
-
-    $tour['display_description'] = $locale === 'ru'
-        ? ($tour['description_ru'] ?: $tour['description_en'] ?: $tour['description'])
-        : ($tour['description_en'] ?: $tour['description']);
+    $tour=array_merge($tour,public_tour_content($tour));
 }
 unset($tour);
+$tours=array_values(array_filter($tours,static fn($tour)=>!empty($tour['title_en'])&&($locale!=='ru'||!empty($tour['index_ru']))));
 
 $reviews=$pdo->query('SELECT * FROM reviews ORDER BY sort_order,id')->fetchAll();
 foreach($reviews as &$review) $review['image']=site_image($review['image'] ?? '','assets/img/avatar.svg');

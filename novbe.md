@@ -180,3 +180,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] PHP sintaksisi temizdir; Railway production deploy `da940d52-6ba8-48ee-a078-2067665b18b1` SUCCESS oldu.
 - [Tamamlandi] Ana sehife 200 qaytardi, View all tours metni yoxdur, tur detail linkleri qaldi; tours.php 301 ile `/?lang=ru#tours`-a kecir.
 - [Tamamlandi] Sitemap 200 application/xml qaytardi; tours.php siyahisi yoxdur, 8 tur detail sehifesinin EN/RU 16 URL-si qalib. Tur detail nav/breadcrumb/footerdan kohne tours.php linkleri temizlendi.
+
+## Sitemap indexlenme auditi ve tur content keyfiyyeti
+
+- [Tapildi] Public tur auditinda 8 turdan 2-sinin adi/təsviri bos, 2-sinin tesviri test metni idi; bir cox RU URL-si EN metne fallback edirdi.
+- [Hazirlandi] Bilinen 6 tur ucun EN/RU title ve faydali, unique tesvir fallback-lari elave edildi; RU versiyasi olmayan gelecek tur detail URL-leri noindex olur ve sitemap-e daxil edilmir.
+- [Hazirlandi] Adsiz 2 tur ana sehifenin public kartlarindan ve sitemap-den cixarildi; admin panelde tur melumatlari qalir.
+- [Gozleyir] Syntax yoxlamalarindan sonra production deploy et; RU content, noindex davranisi ve sitemap URL sayini live yoxla.

@@ -220,3 +220,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Ana sehife kartlarinda EN description/title EN dilinden, RU description/title RU dilinden secilir; description kartin ozunde tam metn kimi gosterilir.
 - [Tamamlandi] Her button konkret tur ID-si ile /tour.php?id={ID}&lang={en|ru} sehifesine kecir. CSS cache versiyalari 20261230 edildi.
 - [Versiya] Bu duzelisler 3 adi ile Git tag olaraq saxlanilacaq; beyenilmezse 3 versiyasina qayitmaq olar.
+
+## Ana sehifede bir umumi Details button ve sekil kartlari
+
+- [Tamamlandi] Ana sehifenin Choose your experience kartlarindan title/description/detail button goturuldu; kartlarda yalniz tur sekilleri qaldi.
+- [Tamamlandi] Kartlar bolmesinin altina bir umumi EN Details / RU Подробнее button elave edildi; /tours.php?lang=en|ru sehifesine aparir.
+- [Tamamlandi] 	ours.php EN/RU tur siyahisi, tesvirler ve her turun oz detail sehifesine kliklenen title/sekil ile quruldu.
+- [Versiya] Bu duzelisler 4 olaraq saxlanacaq. 3 onceki versiyasina qayitmaq ucun tag kimi qalir.

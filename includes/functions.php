@@ -70,6 +70,18 @@ function public_tour_content(array $tour): array{
    'description_en'=>'Plan a trip to Gabala with EVE Tour Team. Contact us to confirm the route, duration, transport, guide language, availability and current price for your preferred date.',
    'description_ru'=>'Запланируйте поездку в Габалу вместе с EVE Tour Team. Уточните маршрут, длительность, транспорт, язык гида, наличие мест и актуальную цену на выбранную дату.',
   ],
+  'guba tour'=>[
+   'title_en'=>'Guba Tour in Azerbaijan',
+   'title_ru'=>'Тур в Губу, Азербайджан',
+   'description_en'=>'Plan a trip to Guba with EVE Tour Team. Contact us to confirm the route, duration, transport, guide language, availability and current price for your preferred date.',
+   'description_ru'=>'Запланируйте поездку в Губу вместе с EVE Tour Team. Уточните маршрут, длительность, транспорт, язык гида, наличие мест и актуальную цену на выбранную дату.',
+  ],
+  'shahdag tour'=>[
+   'title_en'=>'Shahdag Mountain Tour',
+   'title_ru'=>'Тур в Шахдаг',
+   'description_en'=>'Plan a trip to Shahdag with EVE Tour Team. Contact us to confirm the route, duration, transport, available activities and current price for your preferred date.',
+   'description_ru'=>'Запланируйте поездку в Шахдаг вместе с EVE Tour Team. Уточните маршрут, длительность, транспорт, доступные занятия и актуальную цену на выбранную дату.',
+  ],
  ];
  $fallback=null;
  foreach($fallbacks as $needle=>$candidate){if(str_contains($normalTitle,$needle)){$fallback=$candidate;break;}}
@@ -80,7 +92,7 @@ function public_tour_content(array $tour): array{
   if($titleRu==='')$titleRu=$fallback['title_ru'];
   $plainDescription=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionEn)));
   $genericEnglish=['nature, viewpoints and local experiences.','museums, heritage and authentic local stories.'];
-  if($plainDescription===''||in_array(strtolower($plainDescription),$genericEnglish,true)||preg_match('/^(?:sdfsdf|3ererw)$/i',$plainDescription)||(!$hasBilingualAdminContent&&strlen($plainDescription)<70))$descriptionEn=$fallback['description_en'];
+  if($plainDescription===''||in_array(strtolower($plainDescription),$genericEnglish,true)||preg_match('/^(?:sdfsdf|3ererw|qweqe)$/i',$plainDescription)||(!$hasBilingualAdminContent&&strlen($plainDescription)<70))$descriptionEn=$fallback['description_en'];
   $plainRussian=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionRu)));
   if($plainRussian===''||$plainRussian===$plainDescription||(!$hasBilingualAdminContent&&strlen($plainRussian)<70))$descriptionRu=$fallback['description_ru'];
  }

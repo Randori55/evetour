@@ -193,7 +193,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 ## Tur kartlarinin detail linki ve admin redaktesi
 
-- [Hazirlandi] Ana sehife tur kartlarinda diller uzre qisa `Details` / `Подробнее` duymesi var; her link konkret tur ID-si ile `tour.php?id=...&lang=...` formatinda acilir.
-- [Hazirlandi] Admin tur formuna EN/RU ad, EN/RU tesvir ve qiymet redaktesi elave edildi; mövcud sekil edit davranisi saxlanilir.
-- [Hazirlandi] Public tour fallback-lari adminin saxladigi yeni bilingual melumati ezmemesi ucun duzeldildi.
-- [Gozleyir] Syntax yoxlamasindan sonra production deploy et; button linkleri ve admin field-lari live tesdiq et.
+- [Tamamlandi] Ana sehife tur kartlarinda diller uzre qisa `Details` / `Подробнее` duymesi var; her link konkret tur ID-si ile `tour.php?id=...&lang=...` formatinda acilir.
+- [Tamamlandi] Admin tur formuna EN/RU ad, EN/RU tesvir ve qiymet redaktesi elave edildi; movcud sekil edit davranisi saxlanilir.
+- [Tamamlandi] Public tour fallback-lari adminin saxladigi yeni bilingual melumati ezmemesi ucun duzeldildi.
+- [Tamamlandi] Railway production deploy `e09ac510-1e5f-42ed-b9ea-a03c3babfe80` SUCCESS oldu; EN kartlarda 8, RU kartlarda hazirda 6 etrafli linki var ve hamisi dogru ID formatindadir. `id=&&lang` linki yoxdur.
+- [Tamamlandi] Admin tours anonymous request 302 ile login sehifesine yoneldi; admin login sehifesi 200 qaytardi.
+- [Hazirlandi] ID 9 ve 10-da qisa placeholder tesvir `qweqe` tapildi; Guba ve Shahdag ucun EN/RU title ve tesvir fallback-lari elave edildi, data admin panelden edit oluna bilir.
+- [Gozleyir] Bu iki tur ucun en son fallback update-ni production-a deploy et; RU card/link ve sitemap URL sayini yeniden yoxla.

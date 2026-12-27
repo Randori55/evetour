@@ -213,3 +213,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 
 - [Tamamlandi] Choose your experience bolmesindeki her tur kartinin detail linki tam enli, minimum 44px hundurluklu, kontrastli button kimi stillendi; EN Details, RU Подробнее metni ve tur ID linki saxlanildi.
 - [Tamamlandi] Ana sehife CSS cache versiyasi 20261229 edildi ki brauzer yeni button stilini gotursun.
+
+## Tour kartlarinda description ve detail kecidinin berpasi
+
+- [Tamamlandi] ssets/css/hero-full-width.css faylindaki .tour-body{display:none} qaydasi goturuldu; kartin basligi, tam description-u ve kecid button-u indi birbasa gorunur.
+- [Tamamlandi] Ana sehife kartlarinda EN description/title EN dilinden, RU description/title RU dilinden secilir; description kartin ozunde tam metn kimi gosterilir.
+- [Tamamlandi] Her button konkret tur ID-si ile /tour.php?id={ID}&lang={en|ru} sehifesine kecir. CSS cache versiyalari 20261230 edildi.
+- [Versiya] Bu duzelisler 3 adi ile Git tag olaraq saxlanilacaq; beyenilmezse 3 versiyasina qayitmaq olar.

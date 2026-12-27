@@ -227,3 +227,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Kartlar bolmesinin altina bir umumi EN Details / RU Подробнее button elave edildi; /tours.php?lang=en|ru sehifesine aparir.
 - [Tamamlandi] 	ours.php EN/RU tur siyahisi, tesvirler ve her turun oz detail sehifesine kliklenen title/sekil ile quruldu.
 - [Versiya] Bu duzelisler 4 olaraq saxlanacaq. 3 onceki versiyasina qayitmaq ucun tag kimi qalir.
+
+## Tours sehifesinde kohne sekil-kart dizayni
+
+- [Tamamlandi] 	ours.php tesvirli siyahi dizaynindan homepage-deki 4/2/1 responsive sekil kartlarina qaytarildi.
+- [Tamamlandi] Kartlar yalniz sekil kimi gorunur; sekle klik edende hemin turun 	our.php?id={ID}&lang={en|ru} detail sehifesi acilir.
+- [Versiya] Bu variant 5 Git tag-i ile saxlanacaq.

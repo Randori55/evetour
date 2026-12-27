@@ -30,9 +30,9 @@ $canonical='https://evetour.az/tours.php?lang='.$locale;
   <link rel="alternate" hreflang="x-default" href="https://evetour.az/tours.php?lang=en">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/style.css?v=20261231">
-  <link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261231">
+  <link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261232">
   <link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226">
-  <link rel="stylesheet" href="assets/css/seo-pages.css?v=20261231">
+  <link rel="stylesheet" href="assets/css/seo-pages.css?v=20261232">
   <script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'CollectionPage','name'=>$pageTitle,'description'=>$pageDescription,'url'=>$canonical,'inLanguage'=>$locale,'mainEntity'=>array_map(static fn($t)=>['@type'=>'TouristTrip','name'=>$t['title'],'description'=>trim(strip_tags($t['description'])),'url'=>'https://evetour.az/tour.php?id='.$t['id'].'&lang='.$locale],$tourItems)],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
@@ -44,11 +44,10 @@ $canonical='https://evetour.az/tours.php?lang='.$locale;
 <main class="seo-page tours-index">
   <nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="/?lang=<?=e($locale)?>#about"><?=e($locale==='ru'?'Главная':'Home')?></a><span aria-hidden="true">/</span><span><?=e(tr('tours'))?></span></nav>
   <header class="tours-index-heading"><p class="eyebrow"><?=e(tr('tour_label'))?></p><h1><?=e(tr('tours'))?></h1><p><?=e($pageDescription)?></p></header>
-  <div class="tours-index-list">
+  <div class="tour-grid tours-index-grid">
     <?php foreach($tourItems as $item): $detailUrl='/tour.php?id='.$item['id'].'&lang='.$locale; ?>
-    <article class="tours-index-item">
-      <a class="tours-index-image" href="<?=e($detailUrl)?>"><img src="<?=e($item['image'])?>" alt="<?=e($item['title'])?>" loading="lazy" decoding="async"></a>
-      <div><h2><a href="<?=e($detailUrl)?>"><?=e($item['title'])?></a></h2><p><?=nl2br(e($item['description']))?></p></div>
+    <article class="tour">
+      <a class="tour-image-link" href="<?=e($detailUrl)?>" aria-label="<?=e($item['title'])?>"><div class="tour-img"><img src="<?=e($item['image'])?>" alt="<?=e($item['title'])?>" loading="lazy" decoding="async"></div></a>
     </article>
     <?php endforeach;?>
   </div>

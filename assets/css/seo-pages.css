@@ -5,6 +5,7 @@
 .tour-detail-copy{min-width:0}
 .tour-detail h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(38px,5vw,58px);line-height:1.02;margin:0 0 18px}
 .tour-detail-description{font-size:16px;line-height:1.8;color:#526a75;white-space:normal}
+.tour-about{margin:20px 0 24px}.tour-about h2{font-family:'Playfair Display',Georgia,serif;font-size:25px;line-height:1.15;margin:0 0 10px;color:var(--ink)}
 .tour-detail-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 18px 42px #12354a20}
 .seo-related{border-top:1px solid var(--line);padding-top:34px}
 .seo-related h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(28px,3.5vw,40px);margin:0 0 10px}

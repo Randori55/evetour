@@ -39,7 +39,7 @@ $schema=['@context'=>'https://schema.org','@graph'=>[
 $otherStatement=$pdo->prepare('SELECT * FROM tours WHERE id<>? ORDER BY sort_order,id LIMIT 8');
 $otherStatement->execute([$id]);
 $otherTours=[];
-foreach($otherStatement->fetchAll() as $other){$otherPublic=public_tour_content($other);if(empty($otherPublic['title_en']))continue;$other['display_title']=$locale==='ru'&&$otherPublic['index_ru']?$otherPublic['title_ru']:$otherPublic['title_en'];$otherTours[]=$other;if(count($otherTours)>=4)break;}
+foreach($otherStatement->fetchAll() as $other){$otherPublic=public_tour_content($other);if(empty($otherPublic['title_en']))continue;$other['display_title']=$locale==='ru'&&$otherPublic['index_ru']?$otherPublic['title_ru']:$otherPublic['title_en'];$otherTours[]=$other;}
 ?>
 <!doctype html>
 <html lang="<?=e($locale)?>">
@@ -57,7 +57,7 @@ foreach($otherStatement->fetchAll() as $other){$otherPublic=public_tour_content(
   <meta property="og:image:alt" content="<?=e($title)?>"><meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=e($pageTitle)?>"><meta name="twitter:description" content="<?=e($metaDescription)?>"><meta name="twitter:image" content="<?=e('https://evetour.az'.$image)?>">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228"><link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226"><link rel="stylesheet" href="assets/css/seo-pages.css?v=20261226">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231"><link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226"><link rel="stylesheet" href="assets/css/seo-pages.css?v=20261235">
   <script type="application/ld+json"><?=json_encode($schema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
@@ -68,7 +68,7 @@ foreach($otherStatement->fetchAll() as $other){$otherPublic=public_tour_content(
 </div></header>
 <main class="seo-page">
   <nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="index.php?lang=<?=e($locale)?>"><?=e($locale==='ru'?'Главная':'Home')?></a><span aria-hidden="true">/</span><span><?=e($title)?></span></nav>
-  <article class="tour-detail"><div class="tour-detail-copy"><p class="eyebrow"><?=e($locale==='ru'?'ТУР ПО БАКУ И АЗЕРБАЙДЖАНУ':'BAKU & AZERBAIJAN TOUR')?></p><h1><?=e($title)?></h1><div class="tour-detail-description"><?=nl2br(e($descriptionText))?></div><a class="btn" href="index.php?lang=<?=e($locale)?>#contact"><?=e(tr('book_now'))?></a></div><img class="tour-detail-image" src="<?=e($image)?>" alt="<?=e($title)?>" fetchpriority="high"></article>
+  <article class="tour-detail"><div class="tour-detail-copy"><p class="eyebrow"><?=e($locale==='ru'?'ТУР ПО БАКУ И АЗЕРБАЙДЖАНУ':'BAKU & AZERBAIJAN TOUR')?></p><h1><?=e($title)?></h1><section class="tour-about"><h2><?=e(tr('about'))?></h2><div class="tour-detail-description"><?=nl2br(e($descriptionText))?></div></section><a class="btn" href="index.php?lang=<?=e($locale)?>#contact"><?=e(tr('book_now'))?></a></div><img class="tour-detail-image" src="<?=e($image)?>" alt="<?=e($title)?>" fetchpriority="high"></article>
   <?php if($otherTours):?><section class="seo-related"><h2><?=e($locale==='ru'?'Другие туры':'Explore other tours')?></h2><ul><?php foreach($otherTours as $other):?><li><a href="tour.php?id=<?=(int)$other['id']?>&amp;lang=<?=e($locale)?>"><?=e($other['display_title'])?></a></li><?php endforeach;?></ul></section><?php endif;?>
 </main>
 <footer><div><?=e($siteName)?></div><div><a href="index.php?lang=<?=e($locale)?>#tours"><?=e(tr('tours'))?></a></div><div><?=e(setting('email'))?> · <?=e(setting('phone'))?></div></footer>

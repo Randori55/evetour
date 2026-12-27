@@ -245,3 +245,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] /tours.php?lang=en|ru-da tur adi ve lokal description yeniden gosterilir; layout tesvirli siyahi formasindadir.
 - [Tamamlandi] Sekiller kliklenmir; tur detail sehifesine kecid yalniz ad linkinden mumkundur.
 - [Versiya] Bu variant 7 tag-i ile saxlanacaq.
+
+## Umumi Details kecidinden birbasa tur detail sehifesine
+
+- [Tamamlandi] Homepage-deki umumi Details duymesi ID 6 turunun detail sehifesine (	our.php?id=6&lang=en|ru) kecir.
+- [Tamamlandi] Detail sehifede lokal About us/O nas heading-i description-dan once gosterilir; qalan tur linklerinin hamisi asagidaki Explore other tours bolmesindedir.
+- [Versiya] Bu variant 8 tag-i ile saxlanacaq.

@@ -186,4 +186,7 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tapildi] Public tur auditinda 8 turdan 2-sinin adi/təsviri bos, 2-sinin tesviri test metni idi; bir cox RU URL-si EN metne fallback edirdi.
 - [Hazirlandi] Bilinen 6 tur ucun EN/RU title ve faydali, unique tesvir fallback-lari elave edildi; RU versiyasi olmayan gelecek tur detail URL-leri noindex olur ve sitemap-e daxil edilmir.
 - [Hazirlandi] Adsiz 2 tur ana sehifenin public kartlarindan ve sitemap-den cixarildi; admin panelde tur melumatlari qalir.
-- [Gozleyir] Syntax yoxlamalarindan sonra production deploy et; RU content, noindex davranisi ve sitemap URL sayini live yoxla.
+- [Tamamlandi] PHP syntax yoxlamalari kecdi; Railway production deploy `523626dd-4bdc-4b46-a422-f6312bd9d8aa` SUCCESS oldu.
+- [Tamamlandi] Sitemap.xml 200 application/xml ve 16 URL qaytardi; 6 dolu turun EN/RU 12 URL-si daxildir, bos id=4/5 404-dur ve sitemap-e daxil deyil.
+- [Tamamlandi] Public RU tur sehifeleri tercume metnleri qaytarir, noindex deyil; bos RU translation olan gelecek tur URL-leri sitemap-e salinmayacaq.
+- [Qeyd] Search Console-un exact Page indexing reason bu muhite qosulmus authenticated browser olmadan oxuna bilmir; live sayt auditinda asagidaki bos/test content problemi tapilib duzeldildi.

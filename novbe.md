@@ -171,3 +171,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Tours EN/RU ve tur detail EN/RU URL-leri 200 qaytardi; sitemap.xml 200 application/xml qaytardi ve 8 turun 16 dil URL-sini daxil etdi.
 - [Tamamlandi] Tur detail title-lari uzun DB adlarinda qisa SEO title ile gosterilir; H1 tam tur adini saxlayir.
 - [Qeyd] Birinci yer zemanet edilmir. Raqiblerde tur marşrutlari, xidmet detallari ve guclu reyler daha etraflidir; daha yaxsi netice ucun her turun dogru muddet, marşrut, dil, pickup ve qiymete daxil olan melumatlari admin panelde dolu olmalidir.
+
+## `View all tours` ve tours siyahisinin yigisdirmasi
+
+- [Hazirlandi] Ana sehifedeki `View all tours` / `Все туры` duymesi ve artiq tours.php sehifesi goturuldu; tours.php kohne linkler ucun ana sehifenin Tours bolmesine 301 yonlendirir.
+- [Hazirlandi] Tur detail sehifelerinin nav, breadcrumb ve footer linkleri ana sehifenin Tours bolmesine kecir; related tour detail linkleri qalir.
+- [Hazirlandi] Dynamic sitemap-dan tours.php siyahisi cixarildi, ferdi tur sehifeleri saxlanildi; lazimsiz landing CSS qaydalari temizlendi.
+- [Gozleyir] PHP sintaksisini ve sitemap-i yoxla, production deploy et, homepage CTA-nin olmamasini ve tours.php redirectini live tesdiq et.

@@ -5,7 +5,6 @@ $base='https://evetour.az/';
 $locales=['en','ru'];
 $pages=[
     ['key'=>'home','path'=>'','label'=>'home'],
-    ['key'=>'tours','path'=>'tours.php','label'=>'tours'],
     ['key'=>'news','path'=>'news.php','label'=>'news'],
 ];
 foreach($pdo->query('SELECT id FROM tours ORDER BY id')->fetchAll() as $row){

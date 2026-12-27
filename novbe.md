@@ -239,3 +239,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Tours sehifesindeki sekil linkleri goturuldu; kart sekillerine klik etmek artiq detail sehifesine kecmir.
 - [Tamamlandi] Kart hover/klik affordance-i sonduruldu, sekiller yalniz vizual kart kimi qalir.
 - [Versiya] Deyisiklik 6 tag-i ile saxlanacaq.
+
+## Umumi Details button-dan sonra tur melumatlarinin gosterilmesi
+
+- [Tamamlandi] /tours.php?lang=en|ru-da tur adi ve lokal description yeniden gosterilir; layout tesvirli siyahi formasindadir.
+- [Tamamlandi] Sekiller kliklenmir; tur detail sehifesine kecid yalniz ad linkinden mumkundur.
+- [Versiya] Bu variant 7 tag-i ile saxlanacaq.

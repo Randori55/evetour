@@ -11,11 +11,37 @@ $pageDescription=$locale==='ru'
 $tourItems=[];
 foreach($tours as $tour){
     $content=public_tour_content($tour);
+    if($locale==='ru'&&empty($content['index_ru']))continue;
     $title=$locale==='ru'&&$content['title_ru']!==''?$content['title_ru']:$content['title_en'];
     $description=$locale==='ru'&&$content['description_ru']!==''?$content['description_ru']:$content['description_en'];
     $tourItems[]=['id'=>(int)$tour['id'],'title'=>$title,'description'=>$description,'image'=>site_image($tour['image']??'')];
 }
 $canonical='https://evetour.az/tours.php?lang='.$locale;
+$schema=[
+    '@context'=>'https://schema.org',
+    '@graph'=>[
+        [
+            '@type'=>'CollectionPage',
+            '@id'=>$canonical.'#webpage',
+            'name'=>$pageTitle,
+            'description'=>$pageDescription,
+            'url'=>$canonical,
+            'inLanguage'=>$locale,
+            'isPartOf'=>['@id'=>'https://evetour.az/#website'],
+            'about'=>['@id'=>'https://evetour.az/#organization'],
+            'mainEntity'=>array_map(static fn($t)=>['@type'=>'TouristTrip','name'=>$t['title'],'description'=>trim(strip_tags($t['description'])),'url'=>'https://evetour.az/tour.php?id='.$t['id'].'&lang='.$locale],$tourItems),
+            'breadcrumb'=>['@id'=>$canonical.'#breadcrumb'],
+        ],
+        [
+            '@type'=>'BreadcrumbList',
+            '@id'=>$canonical.'#breadcrumb',
+            'itemListElement'=>[
+                ['@type'=>'ListItem','position'=>1,'name'=>$locale==='ru'?'Главная':'Home','item'=>'https://evetour.az/?lang='.$locale],
+                ['@type'=>'ListItem','position'=>2,'name'=>$locale==='ru'?'Туры':'Tours','item'=>$canonical],
+            ],
+        ],
+    ],
+];
 ?>
 <!doctype html>
 <html lang="<?=e($locale)?>">
@@ -24,6 +50,7 @@ $canonical='https://evetour.az/tours.php?lang='.$locale;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?=e($pageTitle)?></title>
   <meta name="description" content="<?=e($pageDescription)?>">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
   <link rel="canonical" href="<?=e($canonical)?>">
   <link rel="alternate" hreflang="en" href="https://evetour.az/tours.php?lang=en">
   <link rel="alternate" hreflang="ru" href="https://evetour.az/tours.php?lang=ru">
@@ -33,7 +60,7 @@ $canonical='https://evetour.az/tours.php?lang='.$locale;
   <link rel="stylesheet" href="assets/css/hero-full-width.css?v=20261232">
   <link rel="stylesheet" href="assets/css/mobile-nav.css?v=20261226">
   <link rel="stylesheet" href="assets/css/seo-pages.css?v=20261234">
-  <script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'CollectionPage','name'=>$pageTitle,'description'=>$pageDescription,'url'=>$canonical,'inLanguage'=>$locale,'mainEntity'=>array_map(static fn($t)=>['@type'=>'TouristTrip','name'=>$t['title'],'description'=>trim(strip_tags($t['description'])),'url'=>'https://evetour.az/tour.php?id='.$t['id'].'&lang='.$locale],$tourItems)],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
+  <script type="application/ld+json"><?=json_encode($schema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
 <header><div class="nav">

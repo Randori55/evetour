@@ -40,6 +40,7 @@ $newsSchema=[
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?=e($pageTitle)?></title>
   <meta name="description" content="<?=e($pageDescription)?>">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
   <link rel="canonical" href="https://evetour.az/news.php?lang=<?=e($locale)?>">
   <link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en">
   <link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru">

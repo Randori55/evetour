@@ -251,3 +251,11 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Homepage-deki umumi Details duymesi ID 6 turunun detail sehifesine (	our.php?id=6&lang=en|ru) kecir.
 - [Tamamlandi] Detail sehifede lokal About us/O nas heading-i description-dan once gosterilir; qalan tur linklerinin hamisi asagidaki Explore other tours bolmesindedir.
 - [Versiya] Bu variant 8 tag-i ile saxlanacaq.
+
+## Hreflang ve generative search GEO
+
+- [Tamamlandi] HTML hreflang EN/RU + x-default pair canonical URLs-iga uygun saxlanildi; dynamic XML sitemap-a EN/RU /tours.php alternate pair elave edildi. Tour detaylarinda RU alternate yalniz indekslenebilir RU kontenti varsa verilir.
+- [Tamamlandi] RU tours collection-dan RU tercumesi olmayan turlar cixarildi ki hreflang hədəfi qarisiq dilde olmasin.
+- [Tamamlandi] TravelAgency schema-sina Baku/Azerbaijan service area, tur expertise knowsAbout; tours collection ve tour detail sehifelerine WebPage/CollectionPage, TouristTrip ve BreadcrumbList elaqeleri elave edildi.
+- [Tamamlandi] robots.txt-de OAI Search, Perplexity, Claude Search, Google-Extended ve user-initiated botlara public pages aciq, admin/includes bagli saxlanildi. Root llms.txt elave edildi; preview meta-lari extended snippet ve large image ucun aciqdir.
+- [Qeyd] Social profile ve dəqiq ofis koordinatlari public verified source tapilmadigi ucun schema-da uydurulmadi; Search Console-un Search generative AI control-u Google account settings-den ayrica yoxlanmalidir.

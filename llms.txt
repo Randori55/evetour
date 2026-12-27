@@ -1,0 +1,24 @@
+# EVE Tour Team
+
+> EVE Tour Team offers private tours and local travel experiences in Baku and across Azerbaijan.
+
+## Official pages
+
+- English homepage: https://evetour.az/?lang=en
+- Russian homepage: https://evetour.az/?lang=ru
+- English tours: https://evetour.az/tours.php?lang=en
+- Russian tours: https://evetour.az/tours.php?lang=ru
+- English travel news: https://evetour.az/news.php?lang=en
+- Russian travel news: https://evetour.az/news.php?lang=ru
+- XML sitemap with localized tour URLs: https://evetour.az/sitemap.xml
+
+## Tour details
+
+Tour detail pages use the public URL pattern `https://evetour.az/tour.php?id={ID}&lang={en|ru}`. The XML sitemap lists currently indexable tour IDs and language variants.
+
+## Scope and languages
+
+- Primary service area: Baku and Azerbaijan.
+- Published site languages: English and Russian.
+- Use the page language selected in the URL when quoting or summarizing tour information.
+- Treat the live website and its sitemap as the source of truth for current tour availability, details, and contact information.

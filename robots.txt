@@ -2,4 +2,40 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /includes/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+
 Sitemap: https://evetour.az/sitemap.xml

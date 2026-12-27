@@ -30,8 +30,9 @@ $image=site_image($tour['image']??'');
 $canonicalUrl='https://evetour.az/tour.php?id='.$id.'&lang='.$locale;
 $pageTitle=$seoTourTitle.' | '.$siteName;
 $schema=['@context'=>'https://schema.org','@graph'=>[
-    ['@type'=>'TouristTrip','@id'=>$canonicalUrl.'#tour','name'=>$title,'description'=>$descriptionText,'url'=>$canonicalUrl,'image'=>'https://evetour.az'.$image,'provider'=>['@type'=>'TravelAgency','@id'=>'https://evetour.az/#organization','name'=>$siteName]],
-    ['@type'=>'BreadcrumbList','itemListElement'=>[
+    ['@type'=>'TouristTrip','@id'=>$canonicalUrl.'#tour','name'=>$title,'description'=>$descriptionText,'url'=>$canonicalUrl,'image'=>'https://evetour.az'.$image,'mainEntityOfPage'=>['@id'=>$canonicalUrl.'#webpage'],'provider'=>['@id'=>'https://evetour.az/#organization']],
+    ['@type'=>'WebPage','@id'=>$canonicalUrl.'#webpage','url'=>$canonicalUrl,'name'=>$pageTitle,'description'=>$metaDescription,'inLanguage'=>$locale,'isPartOf'=>['@id'=>'https://evetour.az/#website'],'about'=>['@id'=>$canonicalUrl.'#tour'],'breadcrumb'=>['@id'=>$canonicalUrl.'#breadcrumb']],
+    ['@type'=>'BreadcrumbList','@id'=>$canonicalUrl.'#breadcrumb','itemListElement'=>[
         ['@type'=>'ListItem','position'=>1,'name'=>$locale==='ru'?'Главная':'Home','item'=>'https://evetour.az/?lang='.$locale],
         ['@type'=>'ListItem','position'=>2,'name'=>$title,'item'=>$canonicalUrl],
     ]],
@@ -46,7 +47,7 @@ foreach($otherStatement->fetchAll() as $other){$otherPublic=public_tour_content(
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?=e($pageTitle)?></title><meta name="description" content="<?=e($metaDescription)?>">
-  <meta name="robots" content="<?=$canIndex?'index,follow':'noindex,follow'?>">
+  <meta name="robots" content="<?=$canIndex?'index,follow':'noindex,follow'?>,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
   <link rel="canonical" href="<?=e($canonicalUrl)?>">
   <link rel="alternate" hreflang="en" href="https://evetour.az/tour.php?id=<?=$id?>&amp;lang=en">
   <?php if($hasRussian):?><link rel="alternate" hreflang="ru" href="https://evetour.az/tour.php?id=<?=$id?>&amp;lang=ru"><?php endif;?>

@@ -201,3 +201,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] ID 9 ve 10-da qisa placeholder tesvir `qweqe` tapildi; Guba ve Shahdag ucun EN/RU title ve tesvir fallback-lari production-a elave edildi.
 - [Tamamlandi] Railway deploy `63ceac93-c653-400e-a1ac-9687daae741e` SUCCESS oldu; EN/RU ana sehifede 8 detail duymesi var, etiketler ve id href-leri duzgundur, `id=&&lang` yoxdur.
 - [Tamamlandi] Sitemap 200 ve 20 URL qaytardi (16 ferdi tour dil URL-si); Guba/Shahdag RU detail sehifeleri tercume olunub ve noindex deyil.
+
+## Qiymet bolmesinin goturulmesi ve detail button
+
+- [Hazirlandi] Qiymet goruntusu homepage tur kartlarindan, tur detail sehifelerinden ve admin tur formundan goturuldu; bazadaki kohne qiymet melumatlari saxlanilir.
+- [Hazirlandi] Detail kecidleri kartlarin altinda EN `Details` / RU `Подробнее` button stili ile qaldi; CSS cache versiyasi yenilendi.
+- [Gozleyir] Syntax check, production deploy ve live home/detail/admin UI yoxlamasi.

@@ -38,7 +38,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $titleRu = trim((string)($_POST['title_ru'] ?? ''));
         $descriptionEn = trim((string)($_POST['description_en'] ?? ''));
         $descriptionRu = trim((string)($_POST['description_ru'] ?? ''));
-        $price = trim((string)($_POST['price'] ?? ''));
         if ($titleEn === '' || mb_strlen($titleEn) > 255 || mb_strlen($titleRu) > 255) throw new RuntimeException('EN tur adı boş olmamalı, EN/RU adlar 255 simvoldan uzun olmamalıdır.');
         if (!$id && empty($_FILES['image']['name'])) throw new RuntimeException('Yeni tur üçün şəkil seçin.');
 
@@ -48,13 +47,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $oldImage = $statement->fetchColumn();
             if ($oldImage === false) throw new RuntimeException('Redaktə ediləcək tur tapılmadı.');
             $image = upload_image('image', $oldImage, 'tours', $id);
-            $statement = $pdo->prepare('UPDATE tours SET title = ?, title_en = ?, title_ru = ?, description = ?, description_en = ?, description_ru = ?, price = ?, image = ? WHERE id = ?');
-            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $price, $image, $id]);
+            $statement = $pdo->prepare('UPDATE tours SET title = ?, title_en = ?, title_ru = ?, description = ?, description_en = ?, description_ru = ?, image = ? WHERE id = ?');
+            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $image, $id]);
         } else {
             $image = upload_image('image', null, 'tours');
             $sortOrder = (int)$pdo->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM tours')->fetchColumn();
-            $statement = $pdo->prepare('INSERT INTO tours(title, title_en, title_ru, description, description_en, description_ru, price, image, sort_order) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)');
-            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $price, $image, $sortOrder]);
+            $statement = $pdo->prepare('INSERT INTO tours(title, title_en, title_ru, description, description_en, description_ru, image, sort_order) VALUES(?, ?, ?, ?, ?, ?, ?, ?)');
+            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $image, $sortOrder]);
         }
 
         header('Location: tours.php?saved=1');
@@ -70,7 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'description' => (string)($_POST['description_en'] ?? ''),
                 'description_en' => (string)($_POST['description_en'] ?? ''),
                 'description_ru' => (string)($_POST['description_ru'] ?? ''),
-                'price' => (string)($_POST['price'] ?? ''),
                 'image' => '',
             ];
             if ($edit['id']) {
@@ -136,9 +134,6 @@ $descriptionRuValue = $edit ? ($editPublic['description_ru'] ?: $edit['descripti
 
           <label for="tour-description-ru">Tur təsviri (RU)</label>
           <textarea id="tour-description-ru" name="description_ru" rows="5" placeholder="Добавьте подробное описание тура на русском языке."><?=e($descriptionRuValue)?></textarea>
-
-          <label for="tour-price">Qiymət</label>
-          <input id="tour-price" type="text" name="price" maxlength="100" placeholder="From €80" value="<?=e($edit['price']??'')?>">
 
           <label for="tour-image">Tur şəkli <?=$imageRequired?'':'(dəyişmək istəmirsinizsə boş saxlayın)'?></label>
           <?php if(!empty($edit['image'])):?><img class="tour-preview" src="<?=e(site_image($edit['image']))?>" alt="<?=e($edit['title']??'Tur şəkli')?>" id="tour-preview"><?php else:?><img class="tour-preview hidden" src="" alt="Seçilmiş tur şəklinin önizləməsi" id="tour-preview"><?php endif;?>

@@ -34,8 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $id = (int)($_POST['id'] ?? 0);
-        $title = trim((string)($_POST['title'] ?? ''));
-        if ($title === '' || mb_strlen($title) > 255) throw new RuntimeException('Turun adı boş olmamalı və 255 simvoldan uzun olmamalıdır.');
+        $titleEn = trim((string)($_POST['title_en'] ?? $_POST['title'] ?? ''));
+        $titleRu = trim((string)($_POST['title_ru'] ?? ''));
+        $descriptionEn = trim((string)($_POST['description_en'] ?? ''));
+        $descriptionRu = trim((string)($_POST['description_ru'] ?? ''));
+        $price = trim((string)($_POST['price'] ?? ''));
+        if ($titleEn === '' || mb_strlen($titleEn) > 255 || mb_strlen($titleRu) > 255) throw new RuntimeException('EN tur adı boş olmamalı, EN/RU adlar 255 simvoldan uzun olmamalıdır.');
         if (!$id && empty($_FILES['image']['name'])) throw new RuntimeException('Yeni tur üçün şəkil seçin.');
 
         if ($id) {
@@ -44,13 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $oldImage = $statement->fetchColumn();
             if ($oldImage === false) throw new RuntimeException('Redaktə ediləcək tur tapılmadı.');
             $image = upload_image('image', $oldImage, 'tours', $id);
-            $statement = $pdo->prepare('UPDATE tours SET title = ?, title_en = ?, image = ? WHERE id = ?');
-            $statement->execute([$title, $title, $image, $id]);
+            $statement = $pdo->prepare('UPDATE tours SET title = ?, title_en = ?, title_ru = ?, description = ?, description_en = ?, description_ru = ?, price = ?, image = ? WHERE id = ?');
+            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $price, $image, $id]);
         } else {
             $image = upload_image('image', null, 'tours');
             $sortOrder = (int)$pdo->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM tours')->fetchColumn();
-            $statement = $pdo->prepare('INSERT INTO tours(title, title_en, description, description_en, price, image, sort_order) VALUES(?, ?, ?, ?, ?, ?, ?)');
-            $statement->execute([$title, $title, '', '', '', $image, $sortOrder]);
+            $statement = $pdo->prepare('INSERT INTO tours(title, title_en, title_ru, description, description_en, description_ru, price, image, sort_order) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $statement->execute([$titleEn, $titleEn, $titleRu, $descriptionEn, $descriptionEn, $descriptionRu, $price, $image, $sortOrder]);
         }
 
         header('Location: tours.php?saved=1');
@@ -60,7 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (($_POST['action'] ?? '') !== 'delete') {
             $edit = [
                 'id' => (int)($_POST['id'] ?? 0),
-                'title' => (string)($_POST['title'] ?? ''),
+                'title' => (string)($_POST['title_en'] ?? $_POST['title'] ?? ''),
+                'title_en' => (string)($_POST['title_en'] ?? $_POST['title'] ?? ''),
+                'title_ru' => (string)($_POST['title_ru'] ?? ''),
+                'description' => (string)($_POST['description_en'] ?? ''),
+                'description_en' => (string)($_POST['description_en'] ?? ''),
+                'description_ru' => (string)($_POST['description_ru'] ?? ''),
+                'price' => (string)($_POST['price'] ?? ''),
                 'image' => '',
             ];
             if ($edit['id']) {
@@ -75,6 +85,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $items = $pdo->query('SELECT * FROM tours ORDER BY sort_order, id')->fetchAll();
 $editing = !empty($edit['id']);
 $imageRequired = !$editing || empty($edit['image']);
+$editPublic = $edit ? public_tour_content($edit) : [];
+$titleEnValue = $edit ? ($edit['title_en'] ?: $edit['title'] ?: $editPublic['title_en']) : '';
+$titleRuValue = $edit ? ($edit['title_ru'] ?: $editPublic['title_ru']) : '';
+$descriptionEnValue = $edit ? ($editPublic['description_en'] ?: $edit['description_en'] ?: $edit['description']) : '';
+$descriptionRuValue = $edit ? ($editPublic['description_ru'] ?: $edit['description_ru']) : '';
 ?>
 <!doctype html>
 <html lang="az">
@@ -99,19 +114,31 @@ $imageRequired = !$editing || empty($edit['image']);
   <header class="top"><div class="wrap"><b>EVE TOUR <span style="color:#67c6e7">/</span> İdarə paneli</b><a href="index.php">← Panelə qayıt</a></div></header>
   <main class="tours-shell">
     <section class="tours-heading">
-      <div><div class="eyebrow">Məzmun idarəetməsi</div><h1>Turlar</h1><p>Turun adını və şəklini buradan idarə edin.</p></div>
+      <div><div class="eyebrow">Məzmun idarəetməsi</div><h1>Turlar</h1><p>EN/RU tur məlumatlarını və şəklini buradan idarə edin.</p></div>
       <div class="tour-count"><strong><?=count($items)?></strong> tur qeydiyyatdadır</div>
     </section>
 
     <div class="tours-layout">
       <section class="tour-panel tour-editor" id="tour-editor">
-        <div class="tour-panel-head"><h2><?=$editing?'Turu redaktə et':'Yeni tur əlavə et'?></h2><p>Turun adını və şəklini daxil edin.</p></div>
+        <div class="tour-panel-head"><h2><?=$editing?'Turu redaktə et':'Yeni tur əlavə et'?></h2><p>Tur detail səhifəsi üçün EN/RU başlıq, təsvir və qiyməti daxil edin.</p></div>
         <?php if($error):?><div class="tour-error" role="alert"><?=e($error)?></div><?php elseif($saved):?><div class="tour-success" role="status">Dəyişiklik saxlanıldı.</div><?php endif;?>
         <form class="tour-form" method="post" enctype="multipart/form-data">
           <input type="hidden" name="csrf" value="<?=e($csrf)?>">
           <input type="hidden" name="id" value="<?=e($edit['id']??0)?>">
-          <label for="tour-title">Turun adı</label>
-          <input id="tour-title" type="text" name="title" maxlength="255" placeholder="Məsələn, Bakı şəhər turu" value="<?=e($edit['title']??'')?>" required>
+          <label for="tour-title-en">Turun adı (EN)</label>
+          <input id="tour-title-en" type="text" name="title_en" maxlength="255" placeholder="Baku City Tour" value="<?=e($titleEnValue)?>" required>
+          <label for="tour-title-ru">Turun adı (RU)</label>
+          <input id="tour-title-ru" type="text" name="title_ru" maxlength="255" placeholder="Экскурсия по Баку" value="<?=e($titleRuValue)?>">
+
+          <label for="tour-description-en">Tur təsviri (EN)</label>
+          <textarea id="tour-description-en" name="description_en" rows="5" placeholder="Write a clear, original description of this tour."><?=e($descriptionEnValue)?></textarea>
+          <div class="field-hint">Marşrut, müddət, görüş yeri və qiymətə daxil olan xidmətlər kimi təsdiqlənmiş detalları yazın.</div>
+
+          <label for="tour-description-ru">Tur təsviri (RU)</label>
+          <textarea id="tour-description-ru" name="description_ru" rows="5" placeholder="Добавьте подробное описание тура на русском языке."><?=e($descriptionRuValue)?></textarea>
+
+          <label for="tour-price">Qiymət</label>
+          <input id="tour-price" type="text" name="price" maxlength="100" placeholder="From €80" value="<?=e($edit['price']??'')?>">
 
           <label for="tour-image">Tur şəkli <?=$imageRequired?'':'(dəyişmək istəmirsinizsə boş saxlayın)'?></label>
           <?php if(!empty($edit['image'])):?><img class="tour-preview" src="<?=e(site_image($edit['image']))?>" alt="<?=e($edit['title']??'Tur şəkli')?>" id="tour-preview"><?php else:?><img class="tour-preview hidden" src="" alt="Seçilmiş tur şəklinin önizləməsi" id="tour-preview"><?php endif;?>
@@ -127,9 +154,9 @@ $imageRequired = !$editing || empty($edit['image']);
         <div class="tour-grid-modern" id="tour-grid">
           <?php if(!$items):?><div class="tour-empty"><strong>Hələ tur yoxdur</strong>Soldakı formadan ilk turunuzu əlavə edin.</div><?php endif;?>
           <?php foreach($items as $item):?>
-            <article class="tour-card-modern" data-search="<?=e(strtolower($item["title"]))?>">
+            <article class="tour-card-modern" data-search="<?=e(strtolower(($item['title_en']?:$item['title']).' '.($item['title_ru']??'')))?>">
               <img class="tour-card-image" src="<?=e(site_image($item['image']??''))?>" alt="<?=e($item['title'])?>" loading="lazy">
-              <div class="tour-card-copy"><h3><?=e($item["title"])?></h3></div>
+              <div class="tour-card-copy"><h3><?=e($item['title_en']?:$item['title'])?></h3><?php if(!empty($item['title_ru'])):?><p lang="ru" style="margin:5px 0 0;color:#71818c;font-size:12px"><?=e($item['title_ru'])?></p><?php endif;?></div>
               <div class="tour-card-actions"><a href="?edit=<?=(int)$item['id']?>#tour-editor">Redaktə et</a><form method="post" onsubmit="return confirm('Bu turu silmək istədiyinizə əminsiniz?')"><input type="hidden" name="csrf" value="<?=e($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$item['id']?>"><button class="delete-tour" type="submit">Sil</button></form></div>
             </article>
           <?php endforeach;?>

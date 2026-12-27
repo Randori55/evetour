@@ -190,3 +190,10 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Sitemap.xml 200 application/xml ve 16 URL qaytardi; 6 dolu turun EN/RU 12 URL-si daxildir, bos id=4/5 404-dur ve sitemap-e daxil deyil.
 - [Tamamlandi] Public RU tur sehifeleri tercume metnleri qaytarir, noindex deyil; bos RU translation olan gelecek tur URL-leri sitemap-e salinmayacaq.
 - [Qeyd] Search Console-un exact Page indexing reason bu muhite qosulmus authenticated browser olmadan oxuna bilmir; live sayt auditinda asagidaki bos/test content problemi tapilib duzeldildi.
+
+## Tur kartlarinin detail linki ve admin redaktesi
+
+- [Hazirlandi] Ana sehife tur kartlarinda diller uzre qisa `Details` / `Подробнее` duymesi var; her link konkret tur ID-si ile `tour.php?id=...&lang=...` formatinda acilir.
+- [Hazirlandi] Admin tur formuna EN/RU ad, EN/RU tesvir ve qiymet redaktesi elave edildi; mövcud sekil edit davranisi saxlanilir.
+- [Hazirlandi] Public tour fallback-lari adminin saxladigi yeni bilingual melumati ezmemesi ucun duzeldildi.
+- [Gozleyir] Syntax yoxlamasindan sonra production deploy et; button linkleri ve admin field-lari live tesdiq et.

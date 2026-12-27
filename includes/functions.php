@@ -76,11 +76,13 @@ function public_tour_content(array $tour): array{
  if($fallback){
   if($normalTitle==='azerbaijan tour transport guba shahdag gabala sheki mercedes vito viano baku')$titleEn=$fallback['title_en'];
   if($normalTitle==='absheron gobsutan tour')$titleEn=$fallback['title_en'];
+  $hasBilingualAdminContent=$titleRu!==''||$descriptionRu!=='';
   if($titleRu==='')$titleRu=$fallback['title_ru'];
   $plainDescription=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionEn)));
-  if(strlen($plainDescription)<70||preg_match('/^(?:sdfsdf|3ererw)$/i',$plainDescription))$descriptionEn=$fallback['description_en'];
+  $genericEnglish=['nature, viewpoints and local experiences.','museums, heritage and authentic local stories.'];
+  if($plainDescription===''||in_array(strtolower($plainDescription),$genericEnglish,true)||preg_match('/^(?:sdfsdf|3ererw)$/i',$plainDescription)||(!$hasBilingualAdminContent&&strlen($plainDescription)<70))$descriptionEn=$fallback['description_en'];
   $plainRussian=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionRu)));
-  if($plainRussian===''||$plainRussian===$plainDescription)$descriptionRu=$fallback['description_ru'];
+  if($plainRussian===''||$plainRussian===$plainDescription||(!$hasBilingualAdminContent&&strlen($plainRussian)<70))$descriptionRu=$fallback['description_ru'];
  }
  $plainEn=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionEn)));
  $plainRu=trim((string)preg_replace('/\s+/u',' ',strip_tags($descriptionRu)));

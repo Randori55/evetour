@@ -233,3 +233,9 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] 	ours.php tesvirli siyahi dizaynindan homepage-deki 4/2/1 responsive sekil kartlarina qaytarildi.
 - [Tamamlandi] Kartlar yalniz sekil kimi gorunur; sekle klik edende hemin turun 	our.php?id={ID}&lang={en|ru} detail sehifesi acilir.
 - [Versiya] Bu variant 5 Git tag-i ile saxlanacaq.
+
+## Tours sehifesinde sekil click hereketinin legvi
+
+- [Tamamlandi] Tours sehifesindeki sekil linkleri goturuldu; kart sekillerine klik etmek artiq detail sehifesine kecmir.
+- [Tamamlandi] Kart hover/klik affordance-i sonduruldu, sekiller yalniz vizual kart kimi qalir.
+- [Versiya] Deyisiklik 6 tag-i ile saxlanacaq.

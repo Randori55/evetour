@@ -208,3 +208,8 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] Detail kecidleri kartlarin altinda EN `Details` / RU `Подробнее` button stili ile qaldi; CSS cache versiyasi yenilendi.
 - [Tamamlandi] PHP syntax kecdi; Railway production deploy `0913124e-6bad-4d0c-b22b-4760c27dacb6` SUCCESS oldu. Live EN/RU ana sehifelerde 8 button var, qiymet metni yoxdur; detail sehifede Book now CTA qaldi, price bolmesi yoxdur.
 - [Tamamlandi] Admin form source-da price input yoxdur; admin login 200, tours sehifesi auth telebine gore 302 qaytardi.
+
+## Kartlardaki etrafli button gorunurluyu
+
+- [Tamamlandi] Choose your experience bolmesindeki her tur kartinin detail linki tam enli, minimum 44px hundurluklu, kontrastli button kimi stillendi; EN Details, RU Подробнее metni ve tur ID linki saxlanildi.
+- [Tamamlandi] Ana sehife CSS cache versiyasi 20261229 edildi ki brauzer yeni button stilini gotursun.

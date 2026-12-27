@@ -177,4 +177,6 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Hazirlandi] Ana sehifedeki `View all tours` / `Все туры` duymesi ve artiq tours.php sehifesi goturuldu; tours.php kohne linkler ucun ana sehifenin Tours bolmesine 301 yonlendirir.
 - [Hazirlandi] Tur detail sehifelerinin nav, breadcrumb ve footer linkleri ana sehifenin Tours bolmesine kecir; related tour detail linkleri qalir.
 - [Hazirlandi] Dynamic sitemap-dan tours.php siyahisi cixarildi, ferdi tur sehifeleri saxlanildi; lazimsiz landing CSS qaydalari temizlendi.
-- [Gozleyir] PHP sintaksisini ve sitemap-i yoxla, production deploy et, homepage CTA-nin olmamasini ve tours.php redirectini live tesdiq et.
+- [Tamamlandi] PHP sintaksisi temizdir; Railway production deploy `da940d52-6ba8-48ee-a078-2067665b18b1` SUCCESS oldu.
+- [Tamamlandi] Ana sehife 200 qaytardi, View all tours metni yoxdur, tur detail linkleri qaldi; tours.php 301 ile `/?lang=ru#tours`-a kecir.
+- [Tamamlandi] Sitemap 200 application/xml qaytardi; tours.php siyahisi yoxdur, 8 tur detail sehifesinin EN/RU 16 URL-si qalib. Tur detail nav/breadcrumb/footerdan kohne tours.php linkleri temizlendi.

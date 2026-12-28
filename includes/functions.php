@@ -15,6 +15,7 @@ function ensure_news_table(){
  global $pdo; static $ready=false;
  if($ready) return;
  $pdo->exec("CREATE TABLE IF NOT EXISTS news (id INT AUTO_INCREMENT PRIMARY KEY, body_en TEXT NOT NULL, body_ru TEXT NOT NULL, image VARCHAR(255) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $pdo->exec("CREATE TABLE IF NOT EXISTS news_comments (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, news_id INT NOT NULL, author_name VARCHAR(80) NOT NULL, body TEXT NOT NULL, locale VARCHAR(2) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_news_comments_news_locale (news_id, locale, created_at), CONSTRAINT fk_news_comments_news FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $ready=true;
 }
 function site_image($path,$fallback='assets/img/placeholder.svg'){

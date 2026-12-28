@@ -259,3 +259,52 @@ Remote ref yoxlamasi: `origin/main`=`117c6a5b65ac67601791906a3e88d6b44456e6a9`; 
 - [Tamamlandi] TravelAgency schema-sina Baku/Azerbaijan service area, tur expertise knowsAbout; tours collection ve tour detail sehifelerine WebPage/CollectionPage, TouristTrip ve BreadcrumbList elaqeleri elave edildi.
 - [Tamamlandi] robots.txt-de OAI Search, Perplexity, Claude Search, Google-Extended ve user-initiated botlara public pages aciq, admin/includes bagli saxlanildi. Root llms.txt elave edildi; preview meta-lari extended snippet ve large image ucun aciqdir.
 - [Qeyd] Social profile ve dəqiq ofis koordinatlari public verified source tapilmadigi ucun schema-da uydurulmadi; Search Console-un Search generative AI control-u Google account settings-den ayrica yoxlanmalidir.
+
+## Staging: news yorumlari ve muasir comment dizayni
+
+### Tapshiriq
+
+- [Plan] Datani staging muhitine tam kocur: database qeydləri ve istifade olunan butun media/upload fayllari daxil olmaqla. Kocurmadan evvel staging snapshot/backup gotur; source datani deyisme ve migration-dan sonra say/hash yoxlamalari ile tamligi tesdiq et.
+- [Plan] News bolmesinde her xeber sehifesine ziyaretciler ad, yorum metni ve yorum dili (`en` / `ru`) daxil edib gondere bilsin.
+- [Plan] Yorum formu ve siyahisi news sehifesinin secilmis diline uygun lokalizedir. Secilmis dildeki yorumlari evvel goster; qalan dillerin yorumlari ardinca, dil etiketi ile gosterilsin.
+- [Plan] Her news kartinda/xeber melumatinda yorum sayi gorsensin; say her xeberin oz comment sayina uygun olsun.
+- [Plan] Yorumlar xeber ID-sine baglansin, user adi ve dili saxlanilsin. Gosterilen metin HTML kimi icra olunmasin; server terefde input yoxlamasi ve output escaping tetbiq edilsin. DB migration movcud datani ve xeberleri pozmasin.
+- [Plan] Mobilde rahat oxunan, responsive comment thread ve aydin form qurulushundan istifade et. Mövcud saytın EN/RU dil seçimi və stilinə uyğunlaşdır.
+- [Plan] Deyisiklikleri staging-de yoxla: comment elave etme ve xeberle elaqesi, dil uzre siralama, her xeber ucun say, bos/yanlis input, mobil gorunush, mevcut news sehifeleri. Production-a deploy etme.
+
+### Dizayn istinadlari
+
+- [Pixlpin comment screens](https://pixlpin.com/screens/comments) — comment UI ekran istinadi.
+- [Ahmad Shadeed: Rebuilding a comment component with modern CSS](https://ishadeed.com/article/comment-component/) — comment layout ve responsive CSS.
+- [8B travel agency template](https://github.com/8bsite/travel-agency-website-template) — travel vizual dili.
+- [Tripzo](https://github.com/withaarzoo/Tripzo) — travel sehife layout istinadi.
+- [Travel Booking Landing Page](https://github.com/mahmoudmagdyedu/Travel-Booking-Landing-Page) — travel landing vizual istinadi.
+- [shadcn/ui](https://ui.shadcn.com/) — accessible form, button ve UI patternleri.
+- [Aceternity UI](https://ui.aceternity.com/) — muasir vizual komponent istinadi.
+- [HyperUI](https://www.hyperui.dev/) — responsive ve accessible komponent istinadi.
+
+### Staging linkleri
+
+- Public news: [https://evetour-staging.up.railway.app/news.php?lang=en](https://evetour-staging.up.railway.app/news.php?lang=en)
+- Public news (RU): [https://evetour-staging.up.railway.app/news.php?lang=ru](https://evetour-staging.up.railway.app/news.php?lang=ru)
+- Admin login: [https://evetour-staging.up.railway.app/admin/login.php](https://evetour-staging.up.railway.app/admin/login.php)
+
+### Status
+
+- [Davam edir] Bu bolme yeni tapshirigin scope-unu qeyd edir. Data migration, kod deyisikliyi ve staging deploy tamamlanandan sonra her bendi yoxlama neticesine gore `Tamamlandi` kimi yenile.
+
+### Axinla bagli deqiqleshdirme
+
+- [Plan] Public news siyahisinde her xeber kartinin tamamini kliklenebilir et; xeber ayrica detail sehifede acilsin (`news.php?id={id}&lang={en|ru}`).
+- [Plan] Kartda xeber detail sehifesine daxil olmadan once comment iconu/etiketi ile hemin xeberin comment sayini goster.
+- [Plan] Detail sehifede xeberin metni ve comment thread/formu olsun; ziyaretci adini, kommentini ve komment dilini secib yaza bilsin.
+- [Plan] Sehifenin aktiv dili ile eyni dilli kommentler evvel gosterilsin, diger dil kommentleri dil etiketi ile ardinca gelsin.
+- [Plan] Staging yoxlama linkleri: [News siyahisi EN](https://evetour-staging.up.railway.app/news.php?lang=en), [News siyahisi RU](https://evetour-staging.up.railway.app/news.php?lang=ru), [xeber detail sablonu](https://evetour-staging.up.railway.app/news.php?id={id}&lang=en). Detail linkindeki `{id}` real xeber ID-si ile evez olunmalidir.
+
+### Kod icrasi
+
+- [Hazirlandi] News kartlari butovlukde `news.php?id={id}&lang={en|ru}` detail sehifesine kecir; her kartda comment sayi var.
+- [Hazirlandi] Xəbər detail səhifəsinə ad, comment mətni və EN/RU dili seçimi olan public form və şərh siyahısı əlavə edildi. Şərhlər xəbər ID-sinə bağlanır, aktiv səhifə dilində olanlar əvvəl sıralanır və output escape olunur.
+- [Hazirlandi] `news_comments` cədvəli mövcud saytda təhlükəsiz `CREATE TABLE IF NOT EXISTS` migration-u ilə yaradılır; `schema.sql` də yeniləndi.
+- [Hazirlandi] Comment formu, thread, mobil görünüş və klaviatura focus stilləri `assets/css/news.css`-ə əlavə edildi.
+- [Bloker] Staging deploy və canlı DB/storage köçürməsi edilməyib: Railway CLI `Unable to get home directory` xətası verdi, `git fetch` isə sandbox-da `.git/FETCH_HEAD` üçün icazə almadı. PHP sintaksis yoxlaması da local `php.exe` üçün `Access is denied` ilə dayandı.

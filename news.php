@@ -5,33 +5,47 @@ ensure_news_table();
 $newsId=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT) ?: 0;
 $commentError='';
 $commentPosted=isset($_GET['comment'])&&$_GET['comment']==='posted';
+$likePosted=isset($_GET['liked'])&&$_GET['liked']==='1';
 $charLength=static function(string $value){$count=preg_match_all('/./us',$value,$matches);return $count===false?false:$count;};
+$ipHash=news_client_ip_hash();
 if(empty($_SESSION['public_news_csrf'])) $_SESSION['public_news_csrf']=bin2hex(random_bytes(32));
 $commentCsrf=$_SESSION['public_news_csrf'];
 if($_SERVER['REQUEST_METHOD']==='POST' && $newsId>0){
-    $name=trim((string)($_POST['name']??''));
-    $body=trim((string)($_POST['body']??''));
-    $commentLocale=(string)($_POST['comment_locale']??'');
+    $action=(string)($_POST['comment_action']??'post');
     if(!hash_equals($commentCsrf,(string)($_POST['csrf']??''))) $commentError='Your session expired. Reload the page and try again.';
-    elseif(!in_array($commentLocale,['en','ru'],true)) $commentError='Choose a comment language.';
-    elseif(($nameLength=$charLength($name))===false||$nameLength<2||$nameLength>80) $commentError='Name must be between 2 and 80 characters.';
-    elseif(($bodyLength=$charLength($body))===false||$bodyLength<2||$bodyLength>3000) $commentError='Comment must be between 2 and 3000 characters.';
-    else {
+    elseif($action==='like'){
+        $commentId=filter_var($_POST['comment_id']??null,FILTER_VALIDATE_INT);
+        if(!$ipHash)$commentError='Likes are temporarily unavailable.';
+        elseif(!$commentId||$commentId<1)$commentError='Comment not found.';
+        else{$likeTarget=$pdo->prepare('SELECT id FROM news_comments WHERE id=? AND news_id=?');$likeTarget->execute([$commentId,$newsId]);if(!$likeTarget->fetchColumn())$commentError='Comment not found.';else{$likeInsert=$pdo->prepare('INSERT IGNORE INTO news_comment_likes(comment_id,ip_hash) VALUES(?,?)');$likeInsert->execute([$commentId,$ipHash]);header('Location: news.php?id='.$newsId.'&lang='.$locale.'&liked=1#comment-'.$commentId,true,303);exit;}}
+    } elseif($action==='post') {
+        $name=trim((string)($_POST['name']??''));$body=trim((string)($_POST['body']??''));
+        $parentId=filter_var($_POST['parent_id']??0,FILTER_VALIDATE_INT);$parentId=$parentId===false?0:(int)$parentId;
+        if(($nameLength=$charLength($name))===false||$nameLength<2||$nameLength>80)$commentError='Name must be between 2 and 80 characters.';
+        elseif(($bodyLength=$charLength($body))===false||$bodyLength<2||$bodyLength>3000)$commentError='Comment must be between 2 and 3000 characters.';
+        else {
         $exists=$pdo->prepare('SELECT id FROM news WHERE id=?');$exists->execute([$newsId]);
         if(!$exists->fetchColumn()) { http_response_code(404); $newsId=0; }
         else {
-            $insert=$pdo->prepare('INSERT INTO news_comments(news_id,author_name,body,locale) VALUES(?,?,?,?)');
-            $insert->execute([$newsId,$name,$body,$commentLocale]);
-            header('Location: news.php?id='.$newsId.'&lang='.$locale.'&comment=posted#comments',true,303);exit;
+            if($parentId>0){$parentCheck=$pdo->prepare('SELECT id FROM news_comments WHERE id=? AND news_id=?');$parentCheck->execute([$parentId,$newsId]);if(!$parentCheck->fetchColumn())$commentError='Reply target not found.';}
+            if($commentError===''){$insert=$pdo->prepare('INSERT INTO news_comments(news_id,parent_id,author_name,body,locale) VALUES(?,?,?,?,?)');$insert->execute([$newsId,$parentId>0?$parentId:null,$name,$body,$locale]);$newCommentId=(int)$pdo->lastInsertId();header('Location: news.php?id='.$newsId.'&lang='.$locale.'&comment=posted#comment-'.$newCommentId,true,303);exit;}
         }
-    }
+        }
+    }else $commentError='Invalid comment action.';
 }
 $items=$pdo->query('SELECT n.id,n.body_en,n.body_ru,n.image,n.created_at,COUNT(c.id) AS comment_count FROM news n LEFT JOIN news_comments c ON c.news_id=n.id GROUP BY n.id,n.body_en,n.body_ru,n.image,n.created_at ORDER BY n.created_at DESC,n.id DESC')->fetchAll();
 $detail=null;$comments=[];
 if($newsId>0){
     $detailStmt=$pdo->prepare('SELECT id,body_en,body_ru,image,created_at FROM news WHERE id=? LIMIT 1');$detailStmt->execute([$newsId]);$detail=$detailStmt->fetch();
     if(!$detail){http_response_code(404);}
-    else {$commentStmt=$pdo->prepare('SELECT author_name,body,locale,created_at FROM news_comments WHERE news_id=? ORDER BY (locale=?) DESC,created_at DESC,id DESC');$commentStmt->execute([$newsId,$locale]);$comments=$commentStmt->fetchAll();}
+    else {$commentStmt=$pdo->prepare('SELECT c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at,COUNT(l.comment_id) AS like_count,MAX(CASE WHEN l.ip_hash=? THEN 1 ELSE 0 END) AS liked_by_me FROM news_comments c LEFT JOIN news_comment_likes l ON l.comment_id=c.id WHERE c.news_id=? GROUP BY c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at ORDER BY (c.locale=?) DESC,c.created_at DESC,c.id DESC');$commentStmt->execute([$ipHash??'', $newsId,$locale]);$comments=$commentStmt->fetchAll();}
+}
+$commentChildren=[];foreach($comments as $comment){$parent=(int)($comment['parent_id']??0);$commentChildren[$parent][]=$comment;}
+function render_news_comment(array $comment,array $children,string $locale,int $newsId,string $csrf): void{
+    $id=(int)$comment['id'];$liked=(int)$comment['liked_by_me']===1;$likeLabel=$locale==='ru'?'Нравится':'Like';$replyLabel=$locale==='ru'?'Ответить':'Reply';
+    echo '<article class="comment-item" id="comment-'.$id.'"><div class="comment-avatar" aria-hidden="true">'.e(preg_match('/^./us',$comment['author_name'],$initial)?strtoupper($initial[0]):'?').'</div><div class="comment-content"><div class="comment-byline"><strong>'.e($comment['author_name']).'</strong><span class="comment-language">'.strtoupper(e($comment['locale'])).'</span><time datetime="'.e(date(DATE_ATOM,strtotime($comment['created_at']))).'">'.e(date('M j, Y',strtotime($comment['created_at']))).'</time></div><p>'.nl2br(e($comment['body'])).'</p><div class="comment-actions"><form method="post" action="news.php?id='.$newsId.'&amp;lang='.e($locale).'#comment-'.$id.'"><input type="hidden" name="csrf" value="'.e($csrf).'"><input type="hidden" name="comment_action" value="like"><input type="hidden" name="comment_id" value="'.$id.'"><button class="comment-like'.($liked?' is-liked':'').'" type="submit" aria-pressed="'.($liked?'true':'false').'"'.($liked?' disabled':'').'><span aria-hidden="true">♥</span> '.$likeLabel.' <span class="like-count">'.(int)$comment['like_count'].'</span></button></form><details class="reply-composer"><summary>'.$replyLabel.'</summary><form class="reply-form" method="post" action="news.php?id='.$newsId.'&amp;lang='.e($locale).'#comments"><input type="hidden" name="csrf" value="'.e($csrf).'"><input type="hidden" name="comment_action" value="post"><input type="hidden" name="parent_id" value="'.$id.'"><label>'.($locale==='ru'?'Ваше имя':'Your name').'<input name="name" maxlength="80" autocomplete="name" required></label><label>'.($locale==='ru'?'Ваш ответ':'Your reply').'<textarea name="body" rows="3" maxlength="3000" required></textarea></label><button type="submit" class="comment-submit">'.($locale==='ru'?'Ответить':'Post reply').' <span aria-hidden="true">→</span></button></form></details></div>';
+    if($children){echo '<div class="comment-children">';foreach($children as $child)render_news_comment($child,$GLOBALS['commentChildren'][(int)$child['id']]??[],$locale,$newsId,$csrf);echo '</div>';}
+    echo '</div></article>';
 }
 $siteName=trim((string)setting('site_name','EVE Tour Team'));
 if($siteName===''||strcasecmp($siteName,'Your Travel Company')===0)$siteName='EVE Tour Team';
@@ -50,7 +64,7 @@ $newsUrl='https://evetour.az/news.php?lang='.$locale;
   <link rel="canonical" href="https://evetour.az/news.php<?= $isDetail?'?id='.(int)$newsId.'&amp;lang='.e($locale):'?lang='.e($locale) ?>">
   <link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en"><link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru"><link rel="alternate" hreflang="x-default" href="https://evetour.az/news.php?lang=en">
   <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="article"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261230">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231">
 </head>
 <body>
   <header class="journal-nav">
@@ -76,16 +90,17 @@ $newsUrl='https://evetour.az/news.php?lang='.$locale;
         <section class="comments-section" id="comments" aria-labelledby="comments-title">
           <div class="comments-heading"><div><span class="journal-kicker"><span></span><?=$locale==='ru'?'ОБСУЖДЕНИЕ':'COMMUNITY'?></span><h2 id="comments-title"><?=$locale==='ru'?'Мнения читателей':'Reader comments'?></h2></div><span class="comment-total"><?=count($comments)?> <?=$locale==='ru'?'комм.':'comments'?></span></div>
           <?php if($commentPosted):?><p class="comment-success" role="status"><?=$locale==='ru'?'Спасибо! Ваш комментарий опубликован.':'Thanks! Your comment has been posted.'?></p><?php endif;?>
+          <?php if($likePosted):?><p class="comment-success" role="status"><?=$locale==='ru'?'Спасибо за вашу отметку.':'Thanks for your like.'?></p><?php endif;?>
           <?php if($commentError!==''):?><p class="comment-error" role="alert"><?=e($commentError)?></p><?php endif;?>
           <form class="comment-form" method="post" action="news.php?id=<?=$newsId?>&amp;lang=<?=e($locale)?>#comments">
             <input type="hidden" name="csrf" value="<?=e($commentCsrf)?>">
+            <input type="hidden" name="comment_action" value="post"><input type="hidden" name="parent_id" value="0">
             <label><?=$locale==='ru'?'Ваше имя':'Your name'?><input name="name" maxlength="80" autocomplete="name" required value="<?=e($_POST['name']??'')?>"></label>
-            <label><?=$locale==='ru'?'Язык комментария':'Comment language'?><select name="comment_locale"><option value="en" <?=($_POST['comment_locale']??$locale)==='en'?'selected':''?>>English</option><option value="ru" <?=($_POST['comment_locale']??$locale)==='ru'?'selected':''?>>Русский</option></select></label>
             <label class="comment-message-label"><?=$locale==='ru'?'Ваш комментарий':'Your comment'?><textarea name="body" rows="5" maxlength="3000" required><?=e($_POST['body']??'')?></textarea></label>
             <button type="submit" class="comment-submit"><?=$locale==='ru'?'Отправить комментарий':'Post comment'?> <span aria-hidden="true">→</span></button>
           </form>
           <div class="comment-list">
-            <?php foreach($comments as $comment):?><article class="comment-item"><div class="comment-avatar" aria-hidden="true"><?=e(preg_match('/^./us',$comment['author_name'],$initial)?strtoupper($initial[0]):'?')?></div><div class="comment-content"><div class="comment-byline"><strong><?=e($comment['author_name'])?></strong><span class="comment-language"><?=strtoupper(e($comment['locale']))?></span><time datetime="<?=e(date(DATE_ATOM,strtotime($comment['created_at'])))?>"><?=e(date('M j, Y',strtotime($comment['created_at'])))?></time></div><p><?=nl2br(e($comment['body']))?></p></div></article><?php endforeach;?>
+            <?php foreach($commentChildren[0]??[] as $comment)render_news_comment($comment,$commentChildren[(int)$comment['id']]??[],$locale,$newsId,$commentCsrf);?>
             <?php if(!$comments):?><p class="comments-empty"><?=$locale==='ru'?'Пока комментариев нет. Будьте первыми!':'No comments yet. Start the conversation.'?></p><?php endif;?>
           </div>
         </section>

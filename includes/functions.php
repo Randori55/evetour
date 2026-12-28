@@ -15,8 +15,22 @@ function ensure_news_table(){
  global $pdo; static $ready=false;
  if($ready) return;
  $pdo->exec("CREATE TABLE IF NOT EXISTS news (id INT AUTO_INCREMENT PRIMARY KEY, body_en TEXT NOT NULL, body_ru TEXT NOT NULL, image VARCHAR(255) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
- $pdo->exec("CREATE TABLE IF NOT EXISTS news_comments (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, news_id INT NOT NULL, author_name VARCHAR(80) NOT NULL, body TEXT NOT NULL, locale VARCHAR(2) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_news_comments_news_locale (news_id, locale, created_at), CONSTRAINT fk_news_comments_news FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $pdo->exec("CREATE TABLE IF NOT EXISTS news_comments (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, news_id INT NOT NULL, parent_id BIGINT UNSIGNED NULL, author_name VARCHAR(80) NOT NULL, body TEXT NOT NULL, locale VARCHAR(2) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_news_comments_news_locale (news_id, locale, created_at), INDEX idx_news_comments_parent (parent_id), CONSTRAINT fk_news_comments_news FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE, CONSTRAINT fk_news_comments_parent FOREIGN KEY (parent_id) REFERENCES news_comments(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $commentColumns=$pdo->query('SHOW COLUMNS FROM news_comments')->fetchAll(PDO::FETCH_COLUMN);
+ if(!in_array('parent_id',$commentColumns,true))$pdo->exec('ALTER TABLE news_comments ADD COLUMN parent_id BIGINT UNSIGNED NULL AFTER news_id, ADD INDEX idx_news_comments_parent (parent_id), ADD CONSTRAINT fk_news_comments_parent FOREIGN KEY (parent_id) REFERENCES news_comments(id) ON DELETE CASCADE');
+ $pdo->exec("CREATE TABLE IF NOT EXISTS news_comment_likes (comment_id BIGINT UNSIGNED NOT NULL, ip_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(comment_id,ip_hash), INDEX idx_news_comment_likes_comment (comment_id), CONSTRAINT fk_news_comment_likes_comment FOREIGN KEY (comment_id) REFERENCES news_comments(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $ready=true;
+}
+function news_client_ip(){
+ $candidate=trim((string)($_SERVER['HTTP_X_REAL_IP']??''));
+ if(filter_var($candidate,FILTER_VALIDATE_IP)!==false)return $candidate;
+ $candidate=trim((string)($_SERVER['REMOTE_ADDR']??''));
+ return filter_var($candidate,FILTER_VALIDATE_IP)!==false?$candidate:'';
+}
+function news_client_ip_hash(){
+ $secret=(string)getenv('EVE_COMMENT_IP_SECRET');$ip=news_client_ip();
+ if($secret===''||$ip==='')return null;
+ return hash_hmac('sha256',$ip,$secret);
 }
 function site_image($path,$fallback='assets/img/placeholder.svg'){
  $relative=str_replace('\\','/',trim((string)$path));

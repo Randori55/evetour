@@ -74,7 +74,7 @@ $editing=!empty($edit['id']);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News | EVE Admin</title>
   <link rel="stylesheet" href="admin.css?v=20261229-3">
-  <link rel="stylesheet" href="news.css?v=20261229-4">
+  <link rel="stylesheet" href="news.css?v=20261229-5">
 </head>
 <body class="admin-news-page">
   <header class="top"><div class="wrap"><b>EVE TOUR <span>/</span> News</b><a href="index.php">← Admin overview</a></div></header>
@@ -92,7 +92,7 @@ $editing=!empty($edit['id']);
           <label for="news-ru">Russian · RU</label>
           <textarea id="news-ru" name="body_ru" rows="7" maxlength="60000" placeholder="Введите текст новости на русском…" required><?=e($edit['body_ru']??'')?></textarea>
           <label for="news-images">Story photos</label>
-          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" data-has-current="1" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" data-has-current="0" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>01</i></div><?php endif;?>
+          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" data-has-current="1" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" data-has-current="0" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong></div><?php endif;?>
           <?php if($existingImages):?><div class="news-existing-gallery" aria-label="Current photos"><?php foreach($existingImages as $photo):if((string)$photo['image']===(string)($edit['image']??''))continue;?><img src="<?=e(site_image($photo['image']))?>" alt="Current story photo" loading="lazy"><?php endforeach;?></div><?php endif;?>
           <label class="news-photo-picker" id="news-photo-picker" data-existing-count="<?=count($existingImages)?>">
             <input id="news-images" class="news-file-input" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="news-image-hint">
@@ -114,7 +114,7 @@ $editing=!empty($edit['id']);
         <div class="news-admin-items">
           <?php foreach($items as $index=>$item):?>
             <article class="news-admin-item">
-              <?php if(trim((string)$item['image'])!==''):?><img src="<?=e(site_image($item['image']))?>" alt="" loading="lazy"><?php else:?><div class="news-admin-cover news-admin-cover--<?=$index%6?>" aria-label="Editorial cover, no photo uploaded"><span>EVE TOUR</span><strong>FIELD NOTES</strong><i><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
+              <?php if(trim((string)$item['image'])!==''):?><img src="<?=e(site_image($item['image']))?>" alt="" loading="lazy"><?php else:?><div class="news-admin-cover news-admin-cover--<?=$index%6?>" aria-label="Editorial cover, no photo uploaded"><span>EVE TOUR</span><strong>FIELD NOTES</strong></div><?php endif;?>
               <div class="news-item-copy"><span class="news-item-date"><?=e(date('M j, Y',strtotime($item['created_at'])))?></span><p><?=e(mb_strimwidth($item['body_en'],0,150,'…'))?></p><small>EN + RU text</small></div>
               <div class="news-item-actions"><a href="?edit=<?=(int)$item['id']?>">Edit</a><form method="post" onsubmit="return confirm('Delete this news item?')"><input type="hidden" name="csrf" value="<?=e($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$item['id']?>"><button type="submit">Delete</button></form></div>
             </article>
@@ -138,7 +138,6 @@ $editing=!empty($edit['id']);
       selectedFiles.forEach((file,index)=>{
         const tile=document.createElement('figure');tile.className='news-selected-photo';tile.draggable=true;tile.dataset.index=String(index);
         const image=document.createElement('img');image.src=URL.createObjectURL(file);image.alt=`Selected photo ${index+1}`;
-        const number=document.createElement('span');number.className='news-selected-number';number.textContent=String(index+1).padStart(2,'0');
         const tools=document.createElement('div');tools.className='news-selected-tools';
         const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='←';moveUp.title='Move photo earlier';moveUp.setAttribute('aria-label',`Move photo ${index+1} earlier`);moveUp.disabled=index===0;
         moveUp.addEventListener('click',()=>{[selectedFiles[index-1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index-1]];syncSelectedFiles();renderSelectedFiles()});
@@ -146,7 +145,7 @@ $editing=!empty($edit['id']);
         moveDown.addEventListener('click',()=>{[selectedFiles[index+1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index+1]];syncSelectedFiles();renderSelectedFiles()});
         const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove photo';remove.setAttribute('aria-label',`Remove photo ${index+1}`);
         remove.addEventListener('click',()=>{selectedFiles.splice(index,1);syncSelectedFiles();renderSelectedFiles()});
-        tools.append(moveUp,moveDown,remove);tile.append(image,number,tools);galleryPreview.append(tile);
+        tools.append(moveUp,moveDown,remove);tile.append(image,tools);galleryPreview.append(tile);
       });
       galleryPreview.dataset.count=selectedFiles.length?`${selectedFiles.length} selected · ${Number(picker?.dataset.existingCount||0)+selectedFiles.length}/12 total`:'';
       if(selectedStatus)selectedStatus.textContent=selectedFiles.length?`${selectedFiles.length} photo${selectedFiles.length===1?'':'s'} ready to add.`:'';

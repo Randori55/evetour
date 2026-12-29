@@ -36,7 +36,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && $newsId>0){
 $items=$pdo->query('SELECT n.id,n.body_en,n.body_ru,n.image,n.created_at,COUNT(c.id) AS comment_count FROM news n LEFT JOIN news_comments c ON c.news_id=n.id GROUP BY n.id,n.body_en,n.body_ru,n.image,n.created_at ORDER BY n.created_at DESC,n.id DESC')->fetchAll();
 $detail=null;$comments=[];
 if($newsId>0){
-    $detailStmt=$pdo->prepare('SELECT id,body_en,body_ru,image,created_at FROM news WHERE id=? LIMIT 1');$detailStmt->execute([$newsId]);$detail=$detailStmt->fetch();
+    $detailStmt=$pdo->prepare('SELECT id,body_en,body_ru,image,created_at,updated_at FROM news WHERE id=? LIMIT 1');$detailStmt->execute([$newsId]);$detail=$detailStmt->fetch();
     if(!$detail){http_response_code(404);}
     else {$commentStmt=$pdo->prepare('SELECT c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at,COUNT(l.comment_id) AS like_count,MAX(CASE WHEN l.ip_hash=? THEN 1 ELSE 0 END) AS liked_by_me FROM news_comments c LEFT JOIN news_comment_likes l ON l.comment_id=c.id WHERE c.news_id=? GROUP BY c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at ORDER BY (c.locale=?) DESC,c.created_at DESC,c.id DESC');$commentStmt->execute([$ipHash??'', $newsId,$locale]);$comments=$commentStmt->fetchAll();}
 }
@@ -50,10 +50,20 @@ function render_news_comment(array $comment,array $children,string $locale,int $
 $siteName=trim((string)setting('site_name','EVE Tour Team'));
 if($siteName===''||strcasecmp($siteName,'Your Travel Company')===0)$siteName='EVE Tour Team';
 $isDetail=$newsId>0&&$detail;
-$pageTitle=$isDetail?($locale==='ru'?'Новости путешествий':'Travel story').' | '.$siteName:($locale==='ru'?'Новости путешествий по Азербайджану | ':'Azerbaijan Travel News & Stories | ').$siteName;
-$pageDescription=$isDetail?trim(strip_tags((string)($locale==='ru'?$detail['body_ru']:$detail['body_en']))):($locale==='ru'?'Новости, места и истории о путешествиях по Баку и Азербайджану от команды ':'Travel news, places and stories from ').$siteName.'.';
+$detailBody=$isDetail?trim(strip_tags((string)($locale==='ru'?$detail['body_ru']:$detail['body_en']))):'';
+$storyTitle='';if($isDetail){$firstLine=trim((string)(preg_split('/[\r\n]+/u',$detailBody,2)[0]??''));preg_match('/^.{0,90}/us',$firstLine,$titleMatch);$storyTitle=trim($titleMatch[0]??'');}
+$pageTitle=$isDetail?($storyTitle!==''?$storyTitle:($locale==='ru'?'Новость EVE Tour':'EVE Tour news story')).' | '.$siteName:($locale==='ru'?'Новости путешествий по Азербайджану | ':'Azerbaijan Travel News & Stories | ').$siteName;
+$pageDescription=$isDetail?$detailBody:($locale==='ru'?'Новости, места и истории о путешествиях по Баку и Азербайджану от команды ':'Travel news, places and stories from ').$siteName.'.';
 $descriptionMatch=[];preg_match('/^.{0,300}/us',$pageDescription,$descriptionMatch);$metaDescription=$descriptionMatch[0]??'';
-$newsUrl='https://evetour.az/news.php?lang='.$locale;
+$newsUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang='.$locale:'?lang='.$locale);
+$newsEnUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang=en':'?lang=en');
+$newsRuUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang=ru':'?lang=ru');
+$ogImage=$isDetail?'https://evetour.az'.site_image($detail['image']):'https://evetour.az/assets/img/logo-mark.png';
+$pageSchema=$isDetail?[
+    '@context'=>'https://schema.org','@type'=>'NewsArticle','headline'=>$storyTitle!==''?$storyTitle:($locale==='ru'?'Новость EVE Tour':'EVE Tour news story'),'articleBody'=>$detailBody,
+    'datePublished'=>date(DATE_ATOM,strtotime($detail['created_at'])),'dateModified'=>date(DATE_ATOM,strtotime($detail['updated_at']??$detail['created_at'])),'inLanguage'=>$locale,
+    'mainEntityOfPage'=>['@type'=>'WebPage','@id'=>$newsUrl],'image'=>[$ogImage],'author'=>['@type'=>'Organization','name'=>$siteName],'publisher'=>['@type'=>'Organization','name'=>$siteName],
+]:['@context'=>'https://schema.org','@type'=>'CollectionPage','name'=>$pageTitle,'url'=>$newsUrl,'inLanguage'=>$locale];
 ?>
 <!doctype html>
 <html lang="<?=e($locale)?>">
@@ -61,10 +71,11 @@ $newsUrl='https://evetour.az/news.php?lang='.$locale;
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?=e($pageTitle)?></title><meta name="description" content="<?=e($metaDescription)?>">
   <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
-  <link rel="canonical" href="https://evetour.az/news.php<?= $isDetail?'?id='.(int)$newsId.'&amp;lang='.e($locale):'?lang='.e($locale) ?>">
-  <link rel="alternate" hreflang="en" href="https://evetour.az/news.php?lang=en"><link rel="alternate" hreflang="ru" href="https://evetour.az/news.php?lang=ru"><link rel="alternate" hreflang="x-default" href="https://evetour.az/news.php?lang=en">
-  <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="article"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="https://evetour.az/assets/img/logo-mark.png">
+  <link rel="canonical" href="<?=e($newsUrl)?>">
+  <link rel="alternate" hreflang="en" href="<?=e($newsEnUrl)?>"><?php if(!$isDetail||trim((string)$detail['body_ru'])!==''):?><link rel="alternate" hreflang="ru" href="<?=e($newsRuUrl)?>"><?php endif;?><link rel="alternate" hreflang="x-default" href="<?=e($newsEnUrl)?>">
+  <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="<?=$isDetail?'article':'website'?>"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="<?=e($ogImage)?>">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231">
+  <script type="application/ld+json"><?=json_encode($pageSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
   <header class="journal-nav">

@@ -38,4 +38,5 @@ Allow: /
 Disallow: /admin/
 Disallow: /includes/
 
+Host: evetour.az
 Sitemap: https://evetour.az/sitemap.xml

@@ -40,7 +40,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $statement=$pdo->prepare('UPDATE news SET body_en=?,body_ru=?,image=? WHERE id=?');
             $statement->execute([$bodyEn,$bodyRu,$image,$id]);
         }else{
-            $image=upload_image('image',null,'news');
+            $image=upload_image('image',null,'news')??'';
             $statement=$pdo->prepare('INSERT INTO news(body_en,body_ru,image) VALUES(?,?,?)');
             $statement->execute([$bodyEn,$bodyRu,$image]);
         }

@@ -19,6 +19,8 @@ function ensure_news_table(){
  $commentColumns=$pdo->query('SHOW COLUMNS FROM news_comments')->fetchAll(PDO::FETCH_COLUMN);
  if(!in_array('parent_id',$commentColumns,true))$pdo->exec('ALTER TABLE news_comments ADD COLUMN parent_id BIGINT UNSIGNED NULL AFTER news_id, ADD INDEX idx_news_comments_parent (parent_id), ADD CONSTRAINT fk_news_comments_parent FOREIGN KEY (parent_id) REFERENCES news_comments(id) ON DELETE CASCADE');
  $pdo->exec("CREATE TABLE IF NOT EXISTS news_comment_likes (comment_id BIGINT UNSIGNED NOT NULL, ip_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(comment_id,ip_hash), INDEX idx_news_comment_likes_comment (comment_id), CONSTRAINT fk_news_comment_likes_comment FOREIGN KEY (comment_id) REFERENCES news_comments(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $pdo->exec("CREATE TABLE IF NOT EXISTS news_images (id INT AUTO_INCREMENT PRIMARY KEY, news_id INT NOT NULL, image VARCHAR(255) NOT NULL, sort_order INT NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_news_images_news_order (news_id,sort_order,id), CONSTRAINT fk_news_images_news FOREIGN KEY (news_id) REFERENCES news(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $pdo->exec("INSERT INTO news_images(news_id,image,sort_order) SELECT n.id,n.image,0 FROM news n WHERE n.image<>'' AND NOT EXISTS (SELECT 1 FROM news_images ni WHERE ni.news_id=n.id)");
  $ready=true;
 }
 function news_client_ip(){
@@ -222,6 +224,17 @@ function upload_images($field,$section='hero',$startSlot=1){
   if($name==='') continue;
   $images[]=save_uploaded_image(['name'=>$name,'type'=>$files['type'][$i]??'', 'tmp_name'=>$files['tmp_name'][$i]??'', 'error'=>$files['error'][$i]??UPLOAD_ERR_NO_FILE, 'size'=>$files['size'][$i]??0],$section,($startSlot+$i));
  }
+ return $images;
+}
+function upload_news_images($field='images',$limit=12){
+ if(empty($_FILES[$field]['name'])||!is_array($_FILES[$field]['name']))return [];
+ $files=$_FILES[$field];$images=[];$total=count($files['name']);$selected=count(array_filter($files['name'],static fn($name)=>trim((string)$name)!==''));
+ if($selected>$limit)throw new RuntimeException('A news story can have up to 12 photos.');
+ try{for($i=0;$i<$total;$i++){
+  $name=(string)($files['name'][$i]??'');if($name==='')continue;
+  $file=['name'=>$name,'type'=>$files['type'][$i]??'','tmp_name'=>$files['tmp_name'][$i]??'','error'=>$files['error'][$i]??UPLOAD_ERR_NO_FILE,'size'=>$files['size'][$i]??0];
+  $images[]=save_uploaded_image($file,'news');
+ }}catch(Throwable $error){foreach($images as $image)delete_stored_image($image);throw $error;}
  return $images;
 }
 ensure_generated_id_columns();

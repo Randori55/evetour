@@ -7,10 +7,12 @@ $csrf=$_SESSION['news_csrf'];
 $edit=null;
 $error='';
 $saved=isset($_GET['saved']);
+$existingImages=[];
 if(isset($_GET['edit'])){
     $statement=$pdo->prepare('SELECT * FROM news WHERE id=?');
     $statement->execute([(int)$_GET['edit']]);
     $edit=$statement->fetch()?:null;
+    if($edit){$statement=$pdo->prepare('SELECT image,sort_order FROM news_images WHERE news_id=? ORDER BY sort_order,id');$statement->execute([(int)$edit['id']]);$existingImages=$statement->fetchAll();}
 }
 if($_SERVER['REQUEST_METHOD']==='POST'){
     try{
@@ -21,8 +23,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $statement->execute([$id]);
             $image=$statement->fetchColumn();
             if($image!==false){
+                $galleryStatement=$pdo->prepare('SELECT image FROM news_images WHERE news_id=?');$galleryStatement->execute([$id]);$images=$galleryStatement->fetchAll(PDO::FETCH_COLUMN);
                 $pdo->prepare('DELETE FROM news WHERE id=?')->execute([$id]);
-                delete_stored_image($image);
+                foreach(array_unique(array_merge([(string)$image],$images)) as $storedImage)if($storedImage!=='')delete_stored_image($storedImage);
             }
             header('Location: news.php?saved=deleted');
             exit;
@@ -36,13 +39,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $statement->execute([$id]);
             $oldImage=$statement->fetchColumn();
             if($oldImage===false) throw new RuntimeException('News item not found.');
-            $image=upload_image('image',(string)$oldImage,'news',$id);
+            $countStatement=$pdo->prepare('SELECT COUNT(*) FROM news_images WHERE news_id=?');$countStatement->execute([$id]);$existingCount=(int)$countStatement->fetchColumn();
+            $newImages=upload_news_images('images',max(0,12-$existingCount));
+            $image=(string)$oldImage!==''?(string)$oldImage:($newImages[0]??'');
             $statement=$pdo->prepare('UPDATE news SET body_en=?,body_ru=?,image=? WHERE id=?');
             $statement->execute([$bodyEn,$bodyRu,$image,$id]);
+            if($newImages){$sortStatement=$pdo->prepare('SELECT COALESCE(MAX(sort_order),-1)+1 FROM news_images WHERE news_id=?');$sortStatement->execute([$id]);$sort=(int)$sortStatement->fetchColumn();$insertImage=$pdo->prepare('INSERT INTO news_images(news_id,image,sort_order) VALUES(?,?,?)');foreach($newImages as $newImage)$insertImage->execute([$id,$newImage,$sort++]);$pdo->prepare('UPDATE news SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);}
         }else{
-            $image=upload_image('image',null,'news')??'';
+            $newImages=upload_news_images('images');$image=$newImages[0]??'';
             $statement=$pdo->prepare('INSERT INTO news(body_en,body_ru,image) VALUES(?,?,?)');
             $statement->execute([$bodyEn,$bodyRu,$image]);
+            $id=(int)$pdo->lastInsertId();if($newImages){$insertImage=$pdo->prepare('INSERT INTO news_images(news_id,image,sort_order) VALUES(?,?,?)');foreach($newImages as $sort=>$newImage)$insertImage->execute([$id,$newImage,$sort]);}
         }
         header('Location: news.php?saved=1');
         exit;
@@ -53,10 +60,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $statement=$pdo->prepare('SELECT image FROM news WHERE id=?');
             $statement->execute([$edit['id']]);
             $edit['image']=(string)$statement->fetchColumn();
+            $statement=$pdo->prepare('SELECT image,sort_order FROM news_images WHERE news_id=? ORDER BY sort_order,id');$statement->execute([$edit['id']]);$existingImages=$statement->fetchAll();
         }
     }
 }
-$items=$pdo->query('SELECT * FROM news ORDER BY created_at DESC,id DESC')->fetchAll();
+$items=$pdo->query('SELECT n.*,COUNT(ni.id) AS image_count FROM news n LEFT JOIN news_images ni ON ni.news_id=n.id GROUP BY n.id,n.body_en,n.body_ru,n.image,n.created_at,n.updated_at ORDER BY n.created_at DESC,n.id DESC')->fetchAll();
 $editing=!empty($edit['id']);
 ?>
 <!doctype html>
@@ -65,13 +73,13 @@ $editing=!empty($edit['id']);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News | EVE Admin</title>
-  <link rel="stylesheet" href="admin.css?v=20261229-2">
-  <link rel="stylesheet" href="news.css?v=20261229-2">
+  <link rel="stylesheet" href="admin.css?v=20261229-3">
+  <link rel="stylesheet" href="news.css?v=20261229-3">
 </head>
 <body class="admin-news-page">
   <header class="top"><div class="wrap"><b>EVE TOUR <span>/</span> News</b><a href="index.php">← Admin overview</a></div></header>
   <main class="news-admin-shell">
-    <section class="news-admin-heading"><div><span class="news-admin-kicker">CONTENT STUDIO</span><h1>News</h1><p>Write in English and Russian. Add a photo when you have one; every story also gets its own editorial cover.</p></div><div class="news-total"><strong><?=count($items)?></strong><span>published updates</span></div></section>
+    <section class="news-admin-heading"><div><span class="news-admin-kicker">CONTENT STUDIO</span><h1>News</h1><p>Write in English and Russian, then add up to 12 photos in the order you want them shown. Photos are optional.</p></div><div class="news-total"><strong><?=count($items)?></strong><span>published updates</span></div></section>
     <?php if($error):?><div class="news-alert" role="alert"><?=e($error)?></div><?php elseif($saved):?><div class="news-success" role="status">News update saved.</div><?php endif;?>
     <div class="news-admin-layout">
       <section class="news-editor">
@@ -83,10 +91,12 @@ $editing=!empty($edit['id']);
           <textarea id="news-en" name="body_en" rows="7" maxlength="60000" placeholder="Write the news text in English…" required><?=e($edit['body_en']??'')?></textarea>
           <label for="news-ru">Russian · RU</label>
           <textarea id="news-ru" name="body_ru" rows="7" maxlength="60000" placeholder="Введите текст новости на русском…" required><?=e($edit['body_ru']??'')?></textarea>
-          <label for="news-image">Optional story photo</label>
+          <label for="news-images">Story photos</label>
           <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>01</i></div><?php endif;?>
-          <input id="news-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="news-image-hint">
-          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP. You can publish without a photo, and add or replace one any time.</p>
+          <?php if($existingImages):?><div class="news-existing-gallery" aria-label="Current photos"><?php foreach($existingImages as $photo):if((string)$photo['image']===(string)($edit['image']??''))continue;?><img src="<?=e(site_image($photo['image']))?>" alt="Current story photo" loading="lazy"><?php endforeach;?></div><?php endif;?>
+          <input id="news-images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="news-image-hint">
+          <div id="news-upload-preview" class="news-upload-preview" aria-live="polite"></div>
+          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP, up to 12 photos per story. On edit, new photos are added after current ones in the order selected.</p>
           <button class="news-save" type="submit"><?=$editing?'Save changes':'Publish news'?> <span aria-hidden="true">↗</span></button>
         </form>
       </section>
@@ -106,10 +116,11 @@ $editing=!empty($edit['id']);
     </div>
   </main>
   <script>
-    const fileInput=document.getElementById('news-image');
+    const fileInput=document.getElementById('news-images');
     const preview=document.getElementById('news-preview');
     const coverPreview=document.getElementById('news-cover-preview');
-    fileInput?.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file||!preview)return;preview.src=URL.createObjectURL(file);preview.classList.remove('is-hidden');coverPreview?.classList.add('is-hidden')});
+    const galleryPreview=document.getElementById('news-upload-preview');
+    fileInput?.addEventListener('change',()=>{if(!galleryPreview)return;galleryPreview.replaceChildren();const files=Array.from(fileInput.files||[]);files.forEach((file,index)=>{const image=document.createElement('img');image.src=URL.createObjectURL(file);image.alt=`Selected photo ${index+1}`;image.title=`Photo ${index+1}: ${file.name}`;galleryPreview.append(image)});if(files.length){galleryPreview.dataset.count=`${files.length} selected`;if(preview){preview.src=URL.createObjectURL(files[0]);preview.classList.remove('is-hidden');coverPreview?.classList.add('is-hidden')}}else delete galleryPreview.dataset.count});
   </script>
 </body>
 </html>

@@ -34,11 +34,11 @@ if($_SERVER['REQUEST_METHOD']==='POST' && $newsId>0){
     }else $commentError='Invalid comment action.';
 }
 $items=$pdo->query('SELECT n.id,n.body_en,n.body_ru,n.image,n.created_at,COUNT(c.id) AS comment_count FROM news n LEFT JOIN news_comments c ON c.news_id=n.id GROUP BY n.id,n.body_en,n.body_ru,n.image,n.created_at ORDER BY n.created_at DESC,n.id DESC')->fetchAll();
-$detail=null;$comments=[];
+$detail=null;$comments=[];$gallery=[];
 if($newsId>0){
     $detailStmt=$pdo->prepare('SELECT id,body_en,body_ru,image,created_at,updated_at FROM news WHERE id=? LIMIT 1');$detailStmt->execute([$newsId]);$detail=$detailStmt->fetch();
     if(!$detail){http_response_code(404);}
-    else {$commentStmt=$pdo->prepare('SELECT c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at,COUNT(l.comment_id) AS like_count,MAX(CASE WHEN l.ip_hash=? THEN 1 ELSE 0 END) AS liked_by_me FROM news_comments c LEFT JOIN news_comment_likes l ON l.comment_id=c.id WHERE c.news_id=? GROUP BY c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at ORDER BY (c.locale=?) DESC,c.created_at DESC,c.id DESC');$commentStmt->execute([$ipHash??'', $newsId,$locale]);$comments=$commentStmt->fetchAll();}
+    else {$commentStmt=$pdo->prepare('SELECT c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at,COUNT(l.comment_id) AS like_count,MAX(CASE WHEN l.ip_hash=? THEN 1 ELSE 0 END) AS liked_by_me FROM news_comments c LEFT JOIN news_comment_likes l ON l.comment_id=c.id WHERE c.news_id=? GROUP BY c.id,c.news_id,c.parent_id,c.author_name,c.body,c.locale,c.created_at ORDER BY (c.locale=?) DESC,c.created_at DESC,c.id DESC');$commentStmt->execute([$ipHash??'', $newsId,$locale]);$comments=$commentStmt->fetchAll();$galleryStmt=$pdo->prepare('SELECT image FROM news_images WHERE news_id=? ORDER BY sort_order,id');$galleryStmt->execute([$newsId]);$gallery=$galleryStmt->fetchAll(PDO::FETCH_COLUMN);if(!$gallery&&trim((string)$detail['image'])!=='')$gallery=[(string)$detail['image']];}
 }
 $commentChildren=[];foreach($comments as $comment){$parent=(int)($comment['parent_id']??0);$commentChildren[$parent][]=$comment;}
 function render_news_comment(array $comment,array $children,string $locale,int $newsId,string $csrf): void{
@@ -75,7 +75,7 @@ $pageSchema=$isDetail?[
   <link rel="canonical" href="<?=e($newsUrl)?>">
   <link rel="alternate" hreflang="en" href="<?=e($newsEnUrl)?>"><?php if(!$isDetail||trim((string)$detail['body_ru'])!==''):?><link rel="alternate" hreflang="ru" href="<?=e($newsRuUrl)?>"><?php endif;?><link rel="alternate" hreflang="x-default" href="<?=e($newsEnUrl)?>">
   <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="<?=$isDetail?'article':'website'?>"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="<?=e($ogImage)?>">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231-2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231-3">
   <script type="application/ld+json"><?=json_encode($pageSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
@@ -95,7 +95,7 @@ $pageSchema=$isDetail?[
       <?php if($isDetail):$body=$locale==='ru'?$detail['body_ru']:$detail['body_en'];?>
         <article class="journal-detail">
           <a class="journal-back" href="news.php?lang=<?=e($locale)?>"><span aria-hidden="true">←</span> <?=$locale==='ru'?'Все новости':'All stories'?></a>
-          <?php if($detailImage!==''):?><div class="journal-detail-image"><img src="<?=e($detailImage)?>" alt="<?=e($locale==='ru'?'Фото к новости':'News story photo')?>"></div><?php else:?><div class="journal-detail-cover journal-cover--<?=((int)$detail['id']-1)%6?>" aria-label="EVE Tour editorial cover"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>№ <?=str_pad((string)$detail['id'],2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
+          <?php if($gallery):?><div class="journal-gallery<?=count($gallery)===1?' journal-gallery--single':''?>" aria-label="<?=$locale==='ru'?'Фотографии новости':'News photos'?>"><?php foreach($gallery as $photoIndex=>$photo):?><figure class="journal-gallery-item"><img src="<?=e(site_image($photo))?>" alt="<?=e(($locale==='ru'?'Фото ':'Photo ').($photoIndex+1))?>" loading="<?=$photoIndex===0?'eager':'lazy'?>" decoding="async"></figure><?php endforeach;?></div><?php else:?><div class="journal-detail-cover journal-cover--<?=((int)$detail['id']-1)%6?>" aria-label="EVE Tour editorial cover"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>№ <?=str_pad((string)$detail['id'],2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
           <div class="journal-meta"><span>EVE TOUR · <?=$locale==='ru'?'НОВОСТИ':'JOURNAL'?></span><time datetime="<?=e(date('Y-m-d',strtotime($detail['created_at'])))?>"><?=$locale==='ru'?e(date('d.m.Y',strtotime($detail['created_at']))):e(date('M j, Y',strtotime($detail['created_at'])))?></time></div>
           <div class="journal-detail-copy"><?=nl2br(e($body))?></div>
         </article>

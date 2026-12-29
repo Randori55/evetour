@@ -29,3 +29,7 @@
 .news-form-cover>strong{font-size:36px}
 .news-admin-item>img{height:70px}
 @media(max-width:600px){.journal-detail-cover{min-height:250px}.journal-cover{padding:22px}.journal-cover>strong{font-size:42px}}
+.journal-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(130px,clamp(150px,22vw,270px));gap:12px;overflow:hidden;border-radius:20px}.journal-gallery--single{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}.journal-gallery-item{min-width:0;min-height:0;margin:0;overflow:hidden;border-radius:14px;background:#e6e9e2}.journal-gallery-item:first-child:nth-last-child(3),.journal-gallery-item:first-child:nth-last-child(n+5){grid-row:span 2}.journal-gallery--single .journal-gallery-item{aspect-ratio:1.9/1}.journal-gallery-item img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s}.journal-gallery-item:hover img{transform:scale(1.025)}
+.journal-gallery--single .journal-gallery-item img{height:100%}
+@media(max-width:520px){.journal-gallery{grid-auto-rows:clamp(130px,43vw,210px);gap:8px}.journal-gallery--single{grid-auto-rows:auto}.journal-gallery-item{border-radius:10px}}
+@media(max-width:360px){.journal-gallery{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}.journal-gallery-item,.journal-gallery-item:first-child:nth-last-child(3),.journal-gallery-item:first-child:nth-last-child(n+5){grid-row:auto;aspect-ratio:1.35/1}.journal-gallery--single .journal-gallery-item{aspect-ratio:1.7/1}}

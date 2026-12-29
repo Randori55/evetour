@@ -75,7 +75,7 @@ $pageSchema=$isDetail?[
   <link rel="canonical" href="<?=e($newsUrl)?>">
   <link rel="alternate" hreflang="en" href="<?=e($newsEnUrl)?>"><?php if(!$isDetail||trim((string)$detail['body_ru'])!==''):?><link rel="alternate" hreflang="ru" href="<?=e($newsRuUrl)?>"><?php endif;?><link rel="alternate" hreflang="x-default" href="<?=e($newsEnUrl)?>">
   <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="<?=$isDetail?'article':'website'?>"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="<?=e($ogImage)?>">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231-2">
   <script type="application/ld+json"><?=json_encode($pageSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>

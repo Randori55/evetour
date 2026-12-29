@@ -65,8 +65,8 @@ $editing=!empty($edit['id']);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News | EVE Admin</title>
-  <link rel="stylesheet" href="admin.css">
-  <link rel="stylesheet" href="news.css">
+  <link rel="stylesheet" href="admin.css?v=20261229-2">
+  <link rel="stylesheet" href="news.css?v=20261229-2">
 </head>
 <body class="admin-news-page">
   <header class="top"><div class="wrap"><b>EVE TOUR <span>/</span> News</b><a href="index.php">← Admin overview</a></div></header>

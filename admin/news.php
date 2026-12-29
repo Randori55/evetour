@@ -31,7 +31,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $bodyRu=trim((string)($_POST['body_ru']??''));
         if($bodyEn===''||$bodyRu==='') throw new RuntimeException('Enter the news text in both English and Russian.');
         if(mb_strlen($bodyEn)>60000||mb_strlen($bodyRu)>60000) throw new RuntimeException('Each news text must be under 60,000 characters.');
-        if(!$id&&empty($_FILES['image']['name'])) throw new RuntimeException('Choose an image for this news item.');
         if($id){
             $statement=$pdo->prepare('SELECT image FROM news WHERE id=?');
             $statement->execute([$id]);
@@ -72,7 +71,7 @@ $editing=!empty($edit['id']);
 <body class="admin-news-page">
   <header class="top"><div class="wrap"><b>EVE TOUR <span>/</span> News</b><a href="index.php">← Admin overview</a></div></header>
   <main class="news-admin-shell">
-    <section class="news-admin-heading"><div><span class="news-admin-kicker">CONTENT STUDIO</span><h1>News</h1><p>Create an update once, with English and Russian text plus an image.</p></div><div class="news-total"><strong><?=count($items)?></strong><span>published updates</span></div></section>
+    <section class="news-admin-heading"><div><span class="news-admin-kicker">CONTENT STUDIO</span><h1>News</h1><p>Write in English and Russian. Add a photo when you have one; every story also gets its own editorial cover.</p></div><div class="news-total"><strong><?=count($items)?></strong><span>published updates</span></div></section>
     <?php if($error):?><div class="news-alert" role="alert"><?=e($error)?></div><?php elseif($saved):?><div class="news-success" role="status">News update saved.</div><?php endif;?>
     <div class="news-admin-layout">
       <section class="news-editor">
@@ -84,10 +83,10 @@ $editing=!empty($edit['id']);
           <textarea id="news-en" name="body_en" rows="7" maxlength="60000" placeholder="Write the news text in English…" required><?=e($edit['body_en']??'')?></textarea>
           <label for="news-ru">Russian · RU</label>
           <textarea id="news-ru" name="body_ru" rows="7" maxlength="60000" placeholder="Введите текст новости на русском…" required><?=e($edit['body_ru']??'')?></textarea>
-          <label for="news-image">News image</label>
-          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><?php else:?><img class="news-form-preview is-hidden" id="news-preview" src="" alt="Selected news image preview"><?php endif;?>
-          <input id="news-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" <?=$editing?'':'required'?> aria-describedby="news-image-hint">
-          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP. On edit, leave empty to keep the current image.</p>
+          <label for="news-image">Optional story photo</label>
+          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>01</i></div><?php endif;?>
+          <input id="news-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="news-image-hint">
+          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP. You can publish without a photo, and add or replace one any time.</p>
           <button class="news-save" type="submit"><?=$editing?'Save changes':'Publish news'?> <span aria-hidden="true">↗</span></button>
         </form>
       </section>
@@ -95,9 +94,9 @@ $editing=!empty($edit['id']);
         <div class="news-list-heading"><div><span>LIBRARY</span><h2 id="news-list-title">All news</h2></div></div>
         <?php if(!$items):?><div class="news-admin-empty"><span aria-hidden="true">✳</span><strong>No news yet</strong><p>Your first update will appear here and on the public News page.</p></div><?php endif;?>
         <div class="news-admin-items">
-          <?php foreach($items as $item):?>
+          <?php foreach($items as $index=>$item):?>
             <article class="news-admin-item">
-              <img src="<?=e(site_image($item['image']))?>" alt="" loading="lazy">
+              <?php if(trim((string)$item['image'])!==''):?><img src="<?=e(site_image($item['image']))?>" alt="" loading="lazy"><?php else:?><div class="news-admin-cover news-admin-cover--<?=$index%6?>" aria-label="Editorial cover, no photo uploaded"><span>EVE TOUR</span><strong>FIELD NOTES</strong><i><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
               <div class="news-item-copy"><span class="news-item-date"><?=e(date('M j, Y',strtotime($item['created_at'])))?></span><p><?=e(mb_strimwidth($item['body_en'],0,150,'…'))?></p><small>EN + RU text</small></div>
               <div class="news-item-actions"><a href="?edit=<?=(int)$item['id']?>">Edit</a><form method="post" onsubmit="return confirm('Delete this news item?')"><input type="hidden" name="csrf" value="<?=e($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$item['id']?>"><button type="submit">Delete</button></form></div>
             </article>
@@ -109,7 +108,8 @@ $editing=!empty($edit['id']);
   <script>
     const fileInput=document.getElementById('news-image');
     const preview=document.getElementById('news-preview');
-    fileInput?.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file||!preview)return;preview.src=URL.createObjectURL(file);preview.classList.remove('is-hidden')});
+    const coverPreview=document.getElementById('news-cover-preview');
+    fileInput?.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file||!preview)return;preview.src=URL.createObjectURL(file);preview.classList.remove('is-hidden');coverPreview?.classList.add('is-hidden')});
   </script>
 </body>
 </html>

@@ -56,9 +56,10 @@ $pageTitle=$isDetail?($storyTitle!==''?$storyTitle:($locale==='ru'?'Новост
 $pageDescription=$isDetail?$detailBody:($locale==='ru'?'Новости, места и истории о путешествиях по Баку и Азербайджану от команды ':'Travel news, places and stories from ').$siteName.'.';
 $descriptionMatch=[];preg_match('/^.{0,300}/us',$pageDescription,$descriptionMatch);$metaDescription=$descriptionMatch[0]??'';
 $newsUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang='.$locale:'?lang='.$locale);
+$detailImage=$isDetail&&trim((string)$detail['image'])!==''?site_image($detail['image']):'';
 $newsEnUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang=en':'?lang=en');
 $newsRuUrl='https://evetour.az/news.php'.($isDetail?'?id='.(int)$newsId.'&lang=ru':'?lang=ru');
-$ogImage=$isDetail?'https://evetour.az'.site_image($detail['image']):'https://evetour.az/assets/img/logo-mark.png';
+$ogImage=$detailImage!==''?'https://evetour.az'.$detailImage:'https://evetour.az/assets/img/logo-mark.png';
 $pageSchema=$isDetail?[
     '@context'=>'https://schema.org','@type'=>'NewsArticle','headline'=>$storyTitle!==''?$storyTitle:($locale==='ru'?'Новость EVE Tour':'EVE Tour news story'),'articleBody'=>$detailBody,
     'datePublished'=>date(DATE_ATOM,strtotime($detail['created_at'])),'dateModified'=>date(DATE_ATOM,strtotime($detail['updated_at']??$detail['created_at'])),'inLanguage'=>$locale,
@@ -94,7 +95,7 @@ $pageSchema=$isDetail?[
       <?php if($isDetail):$body=$locale==='ru'?$detail['body_ru']:$detail['body_en'];?>
         <article class="journal-detail">
           <a class="journal-back" href="news.php?lang=<?=e($locale)?>"><span aria-hidden="true">←</span> <?=$locale==='ru'?'Все новости':'All stories'?></a>
-          <div class="journal-detail-image"><img src="<?=e(site_image($detail['image']))?>" alt="<?=e($locale==='ru'?'Фото к новости':'News story photo')?>"></div>
+          <?php if($detailImage!==''):?><div class="journal-detail-image"><img src="<?=e($detailImage)?>" alt="<?=e($locale==='ru'?'Фото к новости':'News story photo')?>"></div><?php else:?><div class="journal-detail-cover journal-cover--<?=((int)$detail['id']-1)%6?>" aria-label="EVE Tour editorial cover"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>№ <?=str_pad((string)$detail['id'],2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
           <div class="journal-meta"><span>EVE TOUR · <?=$locale==='ru'?'НОВОСТИ':'JOURNAL'?></span><time datetime="<?=e(date('Y-m-d',strtotime($detail['created_at'])))?>"><?=$locale==='ru'?e(date('d.m.Y',strtotime($detail['created_at']))):e(date('M j, Y',strtotime($detail['created_at'])))?></time></div>
           <div class="journal-detail-copy"><?=nl2br(e($body))?></div>
         </article>
@@ -121,9 +122,9 @@ $pageSchema=$isDetail?[
         <div class="journal-empty"><span class="empty-symbol" aria-hidden="true">✦</span><h2><?=$locale==='ru'?'Скоро здесь появятся новости':'Fresh stories are on the way'?></h2><p><?=$locale==='ru'?'Команда EVE Tour готовит новые истории и обновления.':'The EVE Tour team is preparing new travel stories and updates.'?></p></div>
       <?php else:?>
         <div class="journal-grid">
-          <?php foreach($items as $index=>$item):$body=$locale==='ru'?$item['body_ru']:$item['body_en'];if(trim((string)$body)==='')continue;?>
+          <?php foreach($items as $index=>$item):$body=$locale==='ru'?$item['body_ru']:$item['body_en'];$cardImage=trim((string)$item['image'])!==''?site_image($item['image']):'';if(trim((string)$body)==='')continue;?>
             <?php preg_match('/^.{0,110}/us',trim(strip_tags($body)),$cardExcerpt);?><article class="journal-card"><a class="journal-card-link" href="news.php?id=<?=(int)$item['id']?>&amp;lang=<?=e($locale)?>" aria-label="<?=e($cardExcerpt[0]??'Open story')?>">
-              <div class="journal-image-wrap"><img class="journal-image" src="<?=e(site_image($item['image']))?>" alt="<?=e($locale==='ru'?'Фото к новости EVE Tour':'EVE Tour news story photo')?>" loading="<?=$index<2?'eager':'lazy'?>" decoding="async"><span class="journal-index"><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></span></div>
+              <div class="journal-image-wrap"><?php if($cardImage!==''):?><img class="journal-image" src="<?=e($cardImage)?>" alt="<?=e($locale==='ru'?'Фото к новости EVE Tour':'EVE Tour news story photo')?>" loading="<?=$index<2?'eager':'lazy'?>" decoding="async"><?php else:?><div class="journal-cover journal-cover--<?=$index%6?>" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></i></div><?php endif;?><span class="journal-index"><?=str_pad((string)($index+1),2,'0',STR_PAD_LEFT)?></span></div>
               <div class="journal-card-body"><div class="journal-meta"><span><?=$locale==='ru'?'EVE TOUR · НОВОСТИ':'EVE TOUR · JOURNAL'?></span><time datetime="<?=e(date('Y-m-d',strtotime($item['created_at'])))?>"><?=$locale==='ru'?e(date('d.m.Y',strtotime($item['created_at']))):e(date('M j, Y',strtotime($item['created_at'])))?></time></div><div class="journal-copy"><?=nl2br(e($body))?></div><span class="journal-comment-count"><span aria-hidden="true">✦</span> <?=(int)$item['comment_count']?> <?=$locale==='ru'?'комм.':'comments'?></span></div>
             </a></article>
           <?php endforeach;?>

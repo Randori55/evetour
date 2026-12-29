@@ -74,7 +74,7 @@ $editing=!empty($edit['id']);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News | EVE Admin</title>
   <link rel="stylesheet" href="admin.css?v=20261229-3">
-  <link rel="stylesheet" href="news.css?v=20261229-3">
+  <link rel="stylesheet" href="news.css?v=20261229-4">
 </head>
 <body class="admin-news-page">
   <header class="top"><div class="wrap"><b>EVE TOUR <span>/</span> News</b><a href="index.php">← Admin overview</a></div></header>
@@ -92,11 +92,19 @@ $editing=!empty($edit['id']);
           <label for="news-ru">Russian · RU</label>
           <textarea id="news-ru" name="body_ru" rows="7" maxlength="60000" placeholder="Введите текст новости на русском…" required><?=e($edit['body_ru']??'')?></textarea>
           <label for="news-images">Story photos</label>
-          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>01</i></div><?php endif;?>
+          <?php if(!empty($edit['image'])):?><img class="news-form-preview" id="news-preview" data-has-current="1" src="<?=e(site_image($edit['image']))?>" alt="Current news image"><div class="news-form-cover is-hidden" id="news-cover-preview" aria-hidden="true"></div><?php else:?><img class="news-form-preview is-hidden" id="news-preview" data-has-current="0" src="" alt="Selected news image preview"><div class="news-form-cover" id="news-cover-preview" aria-hidden="true"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>01</i></div><?php endif;?>
           <?php if($existingImages):?><div class="news-existing-gallery" aria-label="Current photos"><?php foreach($existingImages as $photo):if((string)$photo['image']===(string)($edit['image']??''))continue;?><img src="<?=e(site_image($photo['image']))?>" alt="Current story photo" loading="lazy"><?php endforeach;?></div><?php endif;?>
-          <input id="news-images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="news-image-hint">
+          <label class="news-photo-picker" id="news-photo-picker" data-existing-count="<?=count($existingImages)?>">
+            <input id="news-images" class="news-file-input" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="news-image-hint">
+            <span class="news-picker-icon" aria-hidden="true">↗</span>
+            <strong>Add photos to this story</strong>
+            <span class="news-picker-copy">Choose several at once or drop them here. They will appear in this order.</span>
+            <span class="news-picker-button">Browse photos <span aria-hidden="true">＋</span></span>
+            <span class="news-picker-limit">Up to 12 photos per story</span>
+          </label>
           <div id="news-upload-preview" class="news-upload-preview" aria-live="polite"></div>
-          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP, up to 12 photos per story. On edit, new photos are added after current ones in the order selected.</p>
+          <p id="news-upload-status" class="news-upload-status" role="status"></p>
+          <p id="news-image-hint" class="news-hint">JPG, PNG or WebP. On edit, new photos are added after the existing carousel images.</p>
           <button class="news-save" type="submit"><?=$editing?'Save changes':'Publish news'?> <span aria-hidden="true">↗</span></button>
         </form>
       </section>
@@ -120,7 +128,45 @@ $editing=!empty($edit['id']);
     const preview=document.getElementById('news-preview');
     const coverPreview=document.getElementById('news-cover-preview');
     const galleryPreview=document.getElementById('news-upload-preview');
-    fileInput?.addEventListener('change',()=>{if(!galleryPreview)return;galleryPreview.replaceChildren();const files=Array.from(fileInput.files||[]);files.forEach((file,index)=>{const image=document.createElement('img');image.src=URL.createObjectURL(file);image.alt=`Selected photo ${index+1}`;image.title=`Photo ${index+1}: ${file.name}`;galleryPreview.append(image)});if(files.length){galleryPreview.dataset.count=`${files.length} selected`;if(preview){preview.src=URL.createObjectURL(files[0]);preview.classList.remove('is-hidden');coverPreview?.classList.add('is-hidden')}}else delete galleryPreview.dataset.count});
+    const picker=document.getElementById('news-photo-picker');
+    const selectedStatus=document.getElementById('news-upload-status');
+    const maxNewPhotos=Math.max(0,12-Number(picker?.dataset.existingCount||0));
+    let selectedFiles=[];
+    function syncSelectedFiles(){const transfer=new DataTransfer();selectedFiles.forEach(file=>transfer.items.add(file));if(fileInput)fileInput.files=transfer.files}
+    function renderSelectedFiles(){
+      if(!galleryPreview)return;galleryPreview.replaceChildren();
+      selectedFiles.forEach((file,index)=>{
+        const tile=document.createElement('figure');tile.className='news-selected-photo';tile.draggable=true;tile.dataset.index=String(index);
+        const image=document.createElement('img');image.src=URL.createObjectURL(file);image.alt=`Selected photo ${index+1}`;
+        const number=document.createElement('span');number.className='news-selected-number';number.textContent=String(index+1).padStart(2,'0');
+        const tools=document.createElement('div');tools.className='news-selected-tools';
+        const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='←';moveUp.title='Move photo earlier';moveUp.setAttribute('aria-label',`Move photo ${index+1} earlier`);moveUp.disabled=index===0;
+        moveUp.addEventListener('click',()=>{[selectedFiles[index-1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index-1]];syncSelectedFiles();renderSelectedFiles()});
+        const moveDown=document.createElement('button');moveDown.type='button';moveDown.textContent='→';moveDown.title='Move photo later';moveDown.setAttribute('aria-label',`Move photo ${index+1} later`);moveDown.disabled=index===selectedFiles.length-1;
+        moveDown.addEventListener('click',()=>{[selectedFiles[index+1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index+1]];syncSelectedFiles();renderSelectedFiles()});
+        const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove photo';remove.setAttribute('aria-label',`Remove photo ${index+1}`);
+        remove.addEventListener('click',()=>{selectedFiles.splice(index,1);syncSelectedFiles();renderSelectedFiles()});
+        tools.append(moveUp,moveDown,remove);tile.append(image,number,tools);galleryPreview.append(tile);
+      });
+      galleryPreview.dataset.count=selectedFiles.length?`${selectedFiles.length} selected · ${Number(picker?.dataset.existingCount||0)+selectedFiles.length}/12 total`:'';
+      if(selectedStatus)selectedStatus.textContent=selectedFiles.length?`${selectedFiles.length} photo${selectedFiles.length===1?'':'s'} ready to add.`:'';
+      if(preview&&selectedFiles.length&&preview.dataset.hasCurrent!=='1'){preview.src=URL.createObjectURL(selectedFiles[0]);preview.classList.remove('is-hidden');coverPreview?.classList.add('is-hidden')}
+      else if(preview&&!selectedFiles.length&&preview.dataset.hasCurrent!=='1'){preview.classList.add('is-hidden');coverPreview?.classList.remove('is-hidden')}
+    }
+    function addSelectedFiles(incoming){
+      const unique=new Set(selectedFiles.map(file=>`${file.name}:${file.size}:${file.lastModified}`));
+      const additions=Array.from(incoming).filter(file=>{const key=`${file.name}:${file.size}:${file.lastModified}`;if(!file.type.startsWith('image/')||unique.has(key))return false;unique.add(key);return true});
+      const room=Math.max(0,maxNewPhotos-selectedFiles.length);
+      selectedFiles=selectedFiles.concat(additions.slice(0,room));syncSelectedFiles();renderSelectedFiles();
+      if(selectedStatus&&additions.length>room)selectedStatus.textContent=`Only ${maxNewPhotos} new photo${maxNewPhotos===1?'':'s'} can be added to this story.`;
+    }
+    fileInput?.addEventListener('change',()=>addSelectedFiles(fileInput.files||[]));
+    picker?.addEventListener('dragover',event=>{event.preventDefault();picker.classList.add('is-dragging')});
+    picker?.addEventListener('dragleave',event=>{if(!picker.contains(event.relatedTarget))picker.classList.remove('is-dragging')});
+    picker?.addEventListener('drop',event=>{event.preventDefault();picker.classList.remove('is-dragging');addSelectedFiles(event.dataTransfer?.files||[])});
+    galleryPreview?.addEventListener('dragstart',event=>{const tile=event.target.closest('.news-selected-photo');if(tile)event.dataTransfer.setData('text/plain',tile.dataset.index)});
+    galleryPreview?.addEventListener('dragover',event=>{if(event.target.closest('.news-selected-photo'))event.preventDefault()});
+    galleryPreview?.addEventListener('drop',event=>{const tile=event.target.closest('.news-selected-photo');if(!tile)return;event.preventDefault();const from=Number(event.dataTransfer.getData('text/plain'));const to=Number(tile.dataset.index);if(from===to||!Number.isInteger(from)||!Number.isInteger(to))return;const [moved]=selectedFiles.splice(from,1);selectedFiles.splice(to,0,moved);syncSelectedFiles();renderSelectedFiles()});
   </script>
 </body>
 </html>

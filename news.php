@@ -75,7 +75,7 @@ $pageSchema=$isDetail?[
   <link rel="canonical" href="<?=e($newsUrl)?>">
   <link rel="alternate" hreflang="en" href="<?=e($newsEnUrl)?>"><?php if(!$isDetail||trim((string)$detail['body_ru'])!==''):?><link rel="alternate" hreflang="ru" href="<?=e($newsRuUrl)?>"><?php endif;?><link rel="alternate" hreflang="x-default" href="<?=e($newsEnUrl)?>">
   <meta property="og:locale" content="<?=$locale==='ru'?'ru_RU':'en_US'?>"><meta property="og:site_name" content="<?=e($siteName)?>"><meta property="og:type" content="<?=$isDetail?'article':'website'?>"><meta property="og:title" content="<?=e($pageTitle)?>"><meta property="og:description" content="<?=e($metaDescription)?>"><meta property="og:url" content="<?=e($newsUrl)?>"><meta property="og:image" content="<?=e($ogImage)?>">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231-3">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon.png"><link rel="stylesheet" href="assets/css/news.css?v=20261231-4">
   <script type="application/ld+json"><?=json_encode($pageSchema,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
 </head>
 <body>
@@ -95,7 +95,14 @@ $pageSchema=$isDetail?[
       <?php if($isDetail):$body=$locale==='ru'?$detail['body_ru']:$detail['body_en'];?>
         <article class="journal-detail">
           <a class="journal-back" href="news.php?lang=<?=e($locale)?>"><span aria-hidden="true">←</span> <?=$locale==='ru'?'Все новости':'All stories'?></a>
-          <?php if($gallery):?><div class="journal-gallery<?=count($gallery)===1?' journal-gallery--single':''?>" aria-label="<?=$locale==='ru'?'Фотографии новости':'News photos'?>"><?php foreach($gallery as $photoIndex=>$photo):?><figure class="journal-gallery-item"><img src="<?=e(site_image($photo))?>" alt="<?=e(($locale==='ru'?'Фото ':'Photo ').($photoIndex+1))?>" loading="<?=$photoIndex===0?'eager':'lazy'?>" decoding="async"></figure><?php endforeach;?></div><?php else:?><div class="journal-detail-cover journal-cover--<?=((int)$detail['id']-1)%6?>" aria-label="EVE Tour editorial cover"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>№ <?=str_pad((string)$detail['id'],2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
+          <?php if($gallery):?><section class="news-carousel<?=count($gallery)===1?' news-carousel--single':''?>" data-news-carousel aria-label="<?=$locale==='ru'?'Фотографии новости':'News photo carousel'?>">
+            <div class="news-carousel-stage" data-carousel-stage tabindex="0" aria-live="off">
+              <?php foreach($gallery as $photoIndex=>$photo):?><figure class="news-carousel-slide" data-carousel-slide <?=$photoIndex===0?'':'hidden'?> aria-label="<?=$locale==='ru'?'Фото ':'Photo '?><?=($photoIndex+1)?> / <?=count($gallery)?>"><img src="<?=e(site_image($photo))?>" alt="<?=e(($locale==='ru'?'Фото к новости ':'News photo ').($photoIndex+1))?>" loading="<?=$photoIndex===0?'eager':'lazy'?>" decoding="async"><figcaption><span>EVE TOUR / PHOTO JOURNAL</span><strong><?=str_pad((string)($photoIndex+1),2,'0',STR_PAD_LEFT)?></strong><i><?=str_pad((string)count($gallery),2,'0',STR_PAD_LEFT)?></i></figcaption></figure><?php endforeach;?>
+              <?php if(count($gallery)>1):?><button class="news-carousel-arrow news-carousel-prev" type="button" data-carousel-prev aria-label="<?=$locale==='ru'?'Предыдущее фото':'Previous photo'?>"><span aria-hidden="true">←</span></button><button class="news-carousel-arrow news-carousel-next" type="button" data-carousel-next aria-label="<?=$locale==='ru'?'Следующее фото':'Next photo'?>"><span aria-hidden="true">→</span></button><?php endif;?>
+              <span class="news-carousel-stamp">AZ / EVE TOUR</span>
+            </div>
+            <?php if(count($gallery)>1):?><div class="news-carousel-rail"><div class="news-carousel-progress" aria-hidden="true"><span data-carousel-progress></span></div><div class="news-carousel-rail-meta"><span data-carousel-counter>01 / <?=str_pad((string)count($gallery),2,'0',STR_PAD_LEFT)?></span><button class="news-carousel-toggle" type="button" data-carousel-toggle aria-pressed="false"><?=$locale==='ru'?'Пауза':'Pause'?></button></div><div class="news-carousel-thumbs" role="group" aria-label="<?=$locale==='ru'?'Выбрать фото':'Choose a photo'?>"><?php foreach($gallery as $photoIndex=>$photo):?><button type="button" class="news-carousel-thumb<?=$photoIndex===0?' is-active':''?>" data-carousel-to="<?=$photoIndex?>" aria-label="<?=$locale==='ru'?'Показать фото ':'Show photo '?><?=($photoIndex+1)?>" aria-pressed="<?=$photoIndex===0?'true':'false'?>"><img src="<?=e(site_image($photo))?>" alt="" loading="lazy"></button><?php endforeach;?></div></div><?php endif;?>
+          </section><?php else:?><div class="journal-detail-cover journal-cover--<?=((int)$detail['id']-1)%6?>" aria-label="EVE Tour editorial cover"><span>EVE TOUR · AZERBAIJAN</span><strong>FIELD<br>NOTES</strong><i>№ <?=str_pad((string)$detail['id'],2,'0',STR_PAD_LEFT)?></i></div><?php endif;?>
           <div class="journal-meta"><span>EVE TOUR · <?=$locale==='ru'?'НОВОСТИ':'JOURNAL'?></span><time datetime="<?=e(date('Y-m-d',strtotime($detail['created_at'])))?>"><?=$locale==='ru'?e(date('d.m.Y',strtotime($detail['created_at']))):e(date('M j, Y',strtotime($detail['created_at'])))?></time></div>
           <div class="journal-detail-copy"><?=nl2br(e($body))?></div>
         </article>
@@ -133,5 +140,41 @@ $pageSchema=$isDetail?[
     </section>
   </main>
   <footer class="journal-footer"><span>EVE TOUR TEAM</span><span><?=$locale==='ru'?'Частные путешествия по Азербайджану':'Private journeys through Azerbaijan'?></span><a href="index.php?lang=<?=e($locale)?>#contact"><?=$locale==='ru'?'Планируйте поездку':'Plan your trip'?> ↗</a></footer>
+  <script>
+    document.querySelectorAll('[data-news-carousel]').forEach(carousel=>{
+      const stage=carousel.querySelector('[data-carousel-stage]');
+      const slides=Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
+      const thumbs=Array.from(carousel.querySelectorAll('[data-carousel-to]'));
+      const counter=carousel.querySelector('[data-carousel-counter]');
+      const progress=carousel.querySelector('[data-carousel-progress]');
+      const toggle=carousel.querySelector('[data-carousel-toggle]');
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const carouselLabels=document.documentElement.lang==='ru'?{play:'Продолжить',pause:'Пауза'}:{play:'Play',pause:'Pause'};
+      if(slides.length<2)return;
+      let active=0,timer=null,paused=reduced.matches,pointerInside=false,focusInside=false;
+      if(toggle&&paused){toggle.textContent=carouselLabels.play;toggle.setAttribute('aria-pressed','true')}
+      const canRun=()=>!paused&&!pointerInside&&!focusInside&&!document.hidden&&!reduced.matches;
+      function update(index,announce=false){
+        active=(index+slides.length)%slides.length;
+        slides.forEach((slide,i)=>{slide.hidden=i!==active});
+        thumbs.forEach((button,i)=>{const selected=i===active;button.classList.toggle('is-active',selected);button.setAttribute('aria-pressed',selected?'true':'false')});
+        if(counter)counter.textContent=`${String(active+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+        if(progress)progress.style.setProperty('--slide-progress',`${((active+1)/slides.length)*100}%`);
+        if(stage)stage.setAttribute('aria-live',announce?'polite':'off');
+        if(announce)thumbs[active]?.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'nearest',inline:'nearest'});
+      }
+      function schedule(){clearTimeout(timer);if(canRun())timer=setTimeout(()=>{update(active+1);schedule()},6200)}
+      carousel.querySelector('[data-carousel-prev]')?.addEventListener('click',()=>{update(active-1,true);schedule()});
+      carousel.querySelector('[data-carousel-next]')?.addEventListener('click',()=>{update(active+1,true);schedule()});
+      thumbs.forEach((button,index)=>button.addEventListener('click',()=>{update(index,true);schedule()}));
+      toggle?.addEventListener('click',()=>{paused=!paused;toggle.setAttribute('aria-pressed',paused?'true':'false');toggle.textContent=paused?carouselLabels.play:carouselLabels.pause;schedule()});
+      stage?.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();update(active-1,true);schedule()}else if(event.key==='ArrowRight'){event.preventDefault();update(active+1,true);schedule()}});
+      let touchX=null;stage?.addEventListener('pointerdown',event=>{if(event.pointerType==='touch')touchX=event.clientX});stage?.addEventListener('pointerup',event=>{if(touchX===null)return;const delta=event.clientX-touchX;touchX=null;if(Math.abs(delta)>42){update(active+(delta<0?1:-1),true);schedule()}});
+      carousel.addEventListener('pointerenter',()=>{pointerInside=true;schedule()});carousel.addEventListener('pointerleave',()=>{pointerInside=false;schedule()});
+      carousel.addEventListener('focusin',()=>{focusInside=true;schedule()});carousel.addEventListener('focusout',event=>{if(!carousel.contains(event.relatedTarget)){focusInside=false;schedule()}});
+      document.addEventListener('visibilitychange',schedule);reduced.addEventListener?.('change',()=>{paused=reduced.matches;schedule()});
+      update(0);schedule();
+    });
+  </script>
 </body>
 </html>
